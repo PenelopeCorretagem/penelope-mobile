@@ -4,7 +4,9 @@ import { Linking } from 'react-native'
 import type { Advertisement } from '@properties/types/advertisement'
 import { APP_ROUTES } from '@constant/routes'
 import { getAdvertisementById } from '@properties/services/advertisementService'
-import { getDetailsPresentation, getGoogleMapsUrl, getRouteId, getStaticMapUrl, type PropertyQuality } from './PropertyDetailsModel'
+import { getEstateBadges } from '@properties/services/badgeService'
+import type { PropertyBadge } from '@properties/types/badge'
+import { getDetailsPresentation, getGoogleMapsUrl, getRouteId, getStaticMapUrl } from './PropertyDetailsModel'
 import { usePropertyMediaViewModel } from './usePropertyMediaViewModel'
 
 export function usePropertyDetailsViewModel() {
@@ -12,7 +14,9 @@ export function usePropertyDetailsViewModel() {
   const router = useRouter()
   const [advertisement, setAdvertisement] = useState<Advertisement | null>(null)
   const [isVideoModalVisible, setIsVideoModalVisible] = useState(false)
-  const [selectedQuality, setSelectedQuality] = useState<PropertyQuality | null>(null)
+  const [selectedQuality, setSelectedQuality] = useState<PropertyBadge | null>(null)
+  const [badges, setBadges] = useState<PropertyBadge[]>([])
+  const [badgesStatus, setBadgesStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -23,7 +27,7 @@ export function usePropertyDetailsViewModel() {
 
     if (id === null) {
       setAdvertisement(null)
-      setError('Imóvel não encontrado.')
+      setError('properties.details.notFound')
       setIsLoading(false)
       return
     }
@@ -31,11 +35,11 @@ export function usePropertyDetailsViewModel() {
     try {
       const result = await getAdvertisementById(id)
       setAdvertisement(result ?? null)
-      if (!result) setError('Imóvel não encontrado.')
+      if (!result) setError('properties.details.notFound')
     } catch (loadError) {
       console.error('Falha ao carregar detalhes do imóvel', loadError)
       setAdvertisement(null)
-      setError('Não foi possível carregar os detalhes do imóvel. Tente novamente.')
+      setError('properties.details.loadError')
     } finally {
       setIsLoading(false)
     }
@@ -44,6 +48,33 @@ export function usePropertyDetailsViewModel() {
   useEffect(() => {
     void loadAdvertisement()
   }, [loadAdvertisement])
+
+  // Falha nas insígnias não pode quebrar a tela de detalhes.
+  // Insígnias pertencem ao empreendimento (estate.id), não ao id do anúncio da rota.
+  const estateId =
+    advertisement?.property.id ??
+    (process.env.EXPO_PUBLIC_MOCK_BADGES === 'true' ? advertisement?.id ?? null : null)
+  const loadBadges = useCallback(async () => {
+    if (estateId === null) {
+      setBadges([])
+      setBadgesStatus(advertisement ? 'ready' : 'loading')
+      return
+    }
+    setBadgesStatus('loading')
+    try {
+      const result = await getEstateBadges(estateId)
+      setBadges(result.badges)
+      setBadgesStatus('ready')
+    } catch (badgesError) {
+      console.error('Falha ao carregar insígnias do imóvel', badgesError)
+      setBadges([])
+      setBadgesStatus('error')
+    }
+  }, [advertisement, estateId])
+
+  useEffect(() => {
+    void loadBadges()
+  }, [loadBadges])
 
   const routeIdValue = getRouteId(routeId)
   const mediaState = usePropertyMediaViewModel({ advertisement, loadFromRoute: false })
@@ -64,7 +95,7 @@ export function usePropertyDetailsViewModel() {
     if (mediaState.videos.length > 0) setIsVideoModalVisible(true)
   }
 
-  const openQualityExplanation = (quality: PropertyQuality) => {
+  const openQualityExplanation = (quality: PropertyBadge) => {
     setSelectedQuality(quality)
   }
 
@@ -86,6 +117,9 @@ export function usePropertyDetailsViewModel() {
     videos: mediaState.videos,
     isVideoModalVisible,
     selectedQuality,
+    badges,
+    badgesStatus,
+    retryBadges: loadBadges,
     presentation: advertisement ? getDetailsPresentation(advertisement) : null,
     mapImageUrl: advertisement ? getStaticMapUrl(advertisement) : null,
     openGallery,
