@@ -11,16 +11,16 @@
     ],
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Permitir que o Penelope use o reconhecimento de fala para que você possa ditar pesquisas.",
-        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone."
-      }
+        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.nicnunes.penelopemobile"
     },
     "android": {
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.RECORD_AUDIO",
@@ -51,7 +51,8 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-router",
-      "expo-localization"
+      "expo-localization",
+      "expo-font"
     ],
     "extra": {
       "router": {},
