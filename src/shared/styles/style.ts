@@ -11,9 +11,11 @@ export const colors = {
   mutedText: '#777676',
   white: '#ffffff',
   error: '#a52525',
+  warning: '#8a4b08',
 }
 
 export const spacing = {
+  xs: 4,
   sm: 8,
   md: 16,
   lg: 24,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createNotificationsViewModel, type NotificationsViewModel } from './NotificationsModel'
 
 export function useNotificationsViewModel() {
-  const [viewModel] = useState<NotificationsViewModel | null>(null)
+  const [viewModel, setViewModel] = useState<NotificationsViewModel | null>(null)
   const [preferences, setPreferences] = useState<NotificationsViewModel['preferences']>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -10,12 +10,14 @@ export function useNotificationsViewModel() {
 
   useEffect(() => {
     let mounted = true
+    let unsubscribe: (() => void) | null = null
 
     async function init() {
       const vm = await createNotificationsViewModel()
       if (!mounted) return
+      setViewModel(vm)
 
-      const unsubscribe = vm.subscribe(() => {
+      unsubscribe = vm.subscribe(() => {
         if (!mounted) return
         setPreferences(vm.preferences)
         setIsLoading(vm.isLoading)
@@ -24,13 +26,14 @@ export function useNotificationsViewModel() {
       })
 
       await vm.load()
-
-      return () => unsubscribe()
     }
 
     void init()
 
-    return () => { mounted = false }
+    return () => {
+      mounted = false
+      unsubscribe?.()
+    }
   }, [])
 
   const updatePreference = async <K extends keyof NonNullable<NotificationsViewModel['preferences']>>(

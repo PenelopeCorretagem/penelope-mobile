@@ -196,6 +196,11 @@ export async function deleteNotification(notificationId: number): Promise<void> 
 }
 
 export async function requestPermissionsAndGetToken(): Promise<string | null> {
+  if (Platform.OS === 'android' && Constants.expoGoConfig) {
+    console.info('[PushNotifications] Remote push requires a development build; skipping in Expo Go')
+    return null
+  }
+
   if (!Device.isDevice) {
     console.log('[PushNotifications] Not a physical device, skipping')
     return null

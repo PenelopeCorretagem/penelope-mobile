@@ -40,7 +40,11 @@ export default function NotificationsView() {
         </View>
       )}
 
-      {error && <Alert message={error} style={styles.errorAlert} />}
+      {error ? (
+        <View style={styles.errorAlert}>
+          <Alert message={error} />
+        </View>
+      ) : null}
 
       <SettingsSection title="Preferências de notificação">
         <NotificationToggle

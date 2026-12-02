@@ -59,7 +59,7 @@ export function useNotificationsModalViewModel({
       publishUnreadCount(result.items)
     } catch (loadError) {
       console.error('Falha ao carregar notificações', loadError)
-      setError('Não foi possível carregar as notificações.')
+      setError('notifications.errors.load')
     } finally {
       setIsLoading(false)
       setIsLoadingMore(false)
@@ -104,7 +104,7 @@ export function useNotificationsModalViewModel({
       publishUnreadCount(nextNotifications)
     } catch (updateError) {
       console.error('Falha ao marcar notificação como lida', updateError)
-      setError('Não foi possível marcar a notificação como lida.')
+      setError('notifications.errors.markRead')
     } finally {
       setIsUpdating(false)
     }
@@ -128,7 +128,7 @@ export function useNotificationsModalViewModel({
       publishUnreadCount(nextNotifications)
     } catch (updateError) {
       console.error('Falha ao excluir notificação', updateError)
-      setError('Não foi possível excluir a notificação.')
+      setError('notifications.errors.delete')
     } finally {
       setIsUpdating(false)
     }

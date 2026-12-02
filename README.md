@@ -40,7 +40,8 @@
 O arquivo `google-services.json` contém a configuração Firebase do aplicativo
 Android. Ele não é uma credencial privada de servidor, mas é específico do
 projeto e deve ser obtido no Firebase Console para o aplicativo Android com o
-package name `com.nicnunes.penelopemobile`.
+package name configurado em `expo.android.package` no `app.json` (atualmente
+`com.penelope.mobile`).
 
 1. Baixe o `google-services.json` correspondente ao aplicativo Android no
    Firebase Console.
@@ -49,7 +50,8 @@ package name `com.nicnunes.penelopemobile`.
    valores são placeholders e não permitem conectar ao Firebase.
 
 O `app.json` aponta para `./google-services.json`, então o arquivo real precisa
-estar presente para gerar o app Android.
+estar presente para gerar o app Android. Para testar push remoto no Android,
+use um development build: o Expo Go não oferece suporte a push remoto.
 
 ## Assinatura Android/EAS
 

@@ -10,10 +10,12 @@ import { getUnreadNotificationCount } from '@service-penelopec/notificationServi
 import { useAuth } from '@shared/context/AuthContext'
 import Logo from '@shared/components/ui/Logo'
 import { colors, spacing } from '@shared/styles/style'
+import { useTranslation } from 'react-i18next'
 
 export default function HeaderView() {
   const pathname = usePathname()
   const { isAuthenticated } = useAuth()
+  const { t } = useTranslation()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0)
@@ -46,7 +48,7 @@ export default function HeaderView() {
           <Ionicons name="arrow-back" size={22} color={colors.secondary} />
         </Pressable>
         <View style={headerStyles.titleContainer}>
-          <Text style={headerStyles.title}>Configurações</Text>
+          <Text style={headerStyles.title}>{t('header.settings')}</Text>
         </View>
         <View style={headerStyles.actionSpacer} />
       </SafeAreaView>
@@ -61,7 +63,7 @@ export default function HeaderView() {
         <View style={headerStyles.actions}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Abrir pesquisa"
+            accessibilityLabel={t('header.search')}
             onPress={() => setIsSearchOpen(true)}
             style={headerStyles.iconButton}
           >
@@ -71,7 +73,7 @@ export default function HeaderView() {
           {isAuthenticated ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Notificações"
+              accessibilityLabel={t('header.notifications')}
               onPress={() => setIsNotificationsOpen(true)}
               style={headerStyles.notificationButton}
             >
@@ -105,6 +107,8 @@ const headerStyles = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,

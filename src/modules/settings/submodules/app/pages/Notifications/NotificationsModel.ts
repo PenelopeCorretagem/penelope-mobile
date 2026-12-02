@@ -1,9 +1,7 @@
-import type { UserNotificationItemDto } from '@shared/dtos/notification'
 import {
   getNotificationPreferences,
   updateNotificationPreferences,
 } from '@service-penelopec/notificationService'
-import { getAccessToken } from '@shared/infrastructure/authTokenStorage'
 import * as Notifications from 'expo-notifications'
 import { Linking, Platform } from 'react-native'
 
@@ -25,6 +23,7 @@ export type NotificationsViewModel = {
   ) => Promise<void>
   checkSystemPermission: () => Promise<void>
   openSystemSettings: () => void
+  subscribe: (listener: () => void) => () => void
 }
 
 export async function createNotificationsViewModel(): Promise<NotificationsViewModel> {
