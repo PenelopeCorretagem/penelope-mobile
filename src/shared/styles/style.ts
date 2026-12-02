@@ -29,11 +29,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.xl,
   },
-  paddingHeader: {
-    paddingTop: spacing.md + 30,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
   paddingTab: {
     paddingBottom: spacing.md + 10,
     paddingTop: spacing.md,

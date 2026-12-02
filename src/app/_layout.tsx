@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
 import HeaderView from '@shared/components/layout/Header'
 import { FavoritesProvider } from '@shared/context/FavoritesContext'
 import { AuthProvider } from '@shared/context/AuthContext'
@@ -7,13 +8,15 @@ import { colors } from '@shared/styles/style'
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <FavoritesProvider>
-        <View style={styles.container}>
-          <Stack screenOptions={{ headerShown: false }} />
-        </View>
-      </FavoritesProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <FavoritesProvider>
+          <View style={styles.container}>
+            <Stack screenOptions={{ headerShown: false }} />
+          </View>
+        </FavoritesProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   )
 }
 

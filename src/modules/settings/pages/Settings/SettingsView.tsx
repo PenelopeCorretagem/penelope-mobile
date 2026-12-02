@@ -24,6 +24,12 @@ const options = [
     href: APP_ROUTES.senha,
   },
   {
+    title: 'Notificações',
+    description: 'Gerencie alertas de novos imóveis e sugestões.',
+    icon: 'notifications-outline' as const,
+    href: APP_ROUTES.notificacoes,
+  },
+  {
     title: 'Entre em contato',
     description: 'Fale conoscos.',
     icon: 'mail-outline' as const,

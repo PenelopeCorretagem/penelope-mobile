@@ -16,4 +16,5 @@ export type UserNotificationDto = {
 export type UserNotificationItemDto = NotificationDto & {
   userNotificationId: number
   readAt: string | null
+  advertisementId: number | null
 }
