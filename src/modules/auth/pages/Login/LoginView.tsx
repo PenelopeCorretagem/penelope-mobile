@@ -36,6 +36,7 @@ export function LoginView() {
           placeholder: t('auth.passwordPlaceholder'),
           value: form.senha,
           secureTextEntry: true,
+          showPasswordToggle: true,
           error: fieldErrors.senha ? t(fieldErrors.senha, { defaultValue: fieldErrors.senha }) : '',
           onChangeText: (value) => updateField("senha", value),
         },

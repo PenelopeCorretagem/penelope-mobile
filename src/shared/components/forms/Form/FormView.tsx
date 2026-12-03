@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Dimensions, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import Button from '@shared/components/ui/Button'
 import Text from '@shared/components/ui/Text'
 import Alert, { type AlertVariant } from '@shared/components/feedback/Alert'
@@ -16,6 +17,7 @@ export type FormField = {
   value: string
   type?: 'text' | 'date'
   secureTextEntry?: boolean
+  showPasswordToggle?: boolean
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters'
   keyboardType?: 'default' | 'email-address' | 'numeric'
   inputBackgroundColor?: string
@@ -68,6 +70,7 @@ export default function FormView({
 }: FormProps) {
   const { t } = useTranslation()
   const [activeDateField, setActiveDateField] = useState<string | null>(null)
+  const [passwordVisibility, setPasswordVisibility] = useState<Record<string, boolean>>({})
   const slideX = useRef(new Animated.Value(0)).current
   const fieldKeys = fields.map((field) => field.key).join('|')
 
@@ -86,47 +89,76 @@ export default function FormView({
 
   return (
     <Animated.View style={[styles.form, { transform: [{ translateX: slideX }] }]}>
-      {fields.map((field) => (
-        <View key={field.key} style={styles.fieldGroup}>
-          <Text style={styles.label}>{field.label}</Text>
-          {field.type === 'date' ? (
-            <>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setActiveDateField(field.key)}
-                style={[styles.input, { backgroundColor: field.inputBackgroundColor ?? colors.surface }, field.error ? styles.inputError : null]}
-              >
-                <Text style={field.value ? styles.inputText : styles.placeholderText}>
-                  {field.value || field.placeholder}
-                </Text>
-              </Pressable>
-              {activeDateField === field.key ? (
-                <DateTimePicker
-                  value={new Date()}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  maximumDate={new Date()}
-                  onValueChange={(_, selectedDate) => handleDateValueChange(field, selectedDate)}
-                  onDismiss={() => setActiveDateField(null)}
-                />
-              ) : null}
-            </>
-          ) : (
-            <TextInput
-              value={field.value}
-              placeholder={field.placeholder}
-              placeholderTextColor={colors.mutedText}
-              secureTextEntry={field.secureTextEntry}
-              autoCapitalize={field.autoCapitalize ?? 'none'}
-              keyboardType={field.keyboardType ?? 'default'}
-              onChangeText={field.onChangeText}
-              onFocus={onFieldFocus}
-              style={[styles.input, { backgroundColor: field.inputBackgroundColor ?? colors.surface }, field.error ? styles.inputError : null]}
-            />
-          )}
-          {field.error ? <Text style={styles.errorText}>{field.error}</Text> : null}
-        </View>
-      ))}
+      {fields.map((field) => {
+        const isPasswordVisible = passwordVisibility[field.key] ?? false
+        const textInput = (
+          <TextInput
+            value={field.value}
+            placeholder={field.placeholder}
+            placeholderTextColor={colors.mutedText}
+            secureTextEntry={field.secureTextEntry && !(field.showPasswordToggle && isPasswordVisible)}
+            autoCapitalize={field.autoCapitalize ?? 'none'}
+            keyboardType={field.keyboardType ?? 'default'}
+            onChangeText={field.onChangeText}
+            onFocus={onFieldFocus}
+            style={[
+              styles.input,
+              field.showPasswordToggle ? styles.inputWithPasswordToggle : null,
+              { backgroundColor: field.inputBackgroundColor ?? colors.surface },
+              field.error ? styles.inputError : null,
+            ]}
+          />
+        )
+
+        return (
+          <View key={field.key} style={styles.fieldGroup}>
+            <Text style={styles.label}>{field.label}</Text>
+            {field.type === 'date' ? (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setActiveDateField(field.key)}
+                  style={[styles.input, { backgroundColor: field.inputBackgroundColor ?? colors.surface }, field.error ? styles.inputError : null]}
+                >
+                  <Text style={field.value ? styles.inputText : styles.placeholderText}>
+                    {field.value || field.placeholder}
+                  </Text>
+                </Pressable>
+                {activeDateField === field.key ? (
+                  <DateTimePicker
+                    value={new Date()}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    maximumDate={new Date()}
+                    onValueChange={(_, selectedDate) => handleDateValueChange(field, selectedDate)}
+                    onDismiss={() => setActiveDateField(null)}
+                  />
+                ) : null}
+              </>
+            ) : field.showPasswordToggle ? (
+              <View style={styles.passwordInputWrapper}>
+                {textInput}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t(isPasswordVisible ? 'auth.hidePassword' : 'auth.showPassword')}
+                  onPress={() => setPasswordVisibility((current) => ({
+                    ...current,
+                    [field.key]: !isPasswordVisible,
+                  }))}
+                  style={styles.passwordToggle}
+                >
+                  <Ionicons
+                    name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color={colors.secondaryLight}
+                  />
+                </Pressable>
+              </View>
+            ) : textInput}
+            {field.error ? <Text style={styles.errorText}>{field.error}</Text> : null}
+          </View>
+        )
+      })}
 
       <View style={styles.actionsRow}>
         {onBack ? <Button onPress={onBack} 
@@ -166,6 +198,9 @@ const styles = StyleSheet.create({
   fieldGroup: { marginBottom: spacing.md, width: '100%' },
   label: { color: colors.text, fontSize: 14, fontWeight: '600', marginBottom: spacing.sm, textAlign: 'left' },
   input: { backgroundColor: colors.surface, borderColor: '#e3dfe0', borderRadius: 12, borderWidth: 1, color: colors.text, fontSize: 16, paddingHorizontal: spacing.md, paddingVertical: spacing.md, width: '100%',  textAlign: 'left' },
+  passwordInputWrapper: { position: 'relative', width: '100%' },
+  inputWithPasswordToggle: { paddingRight: 48 },
+  passwordToggle: { alignItems: 'center', bottom: 0, justifyContent: 'center', position: 'absolute', right: 0, top: 0, width: 48 },
   inputText: { color: colors.text, fontSize: 16, textAlign: 'left' },
   placeholderText: { color: colors.mutedText, fontSize: 16,  textAlign: 'left' },
   inputError: { backgroundColor: '#fff5f5', borderColor: colors.error },
