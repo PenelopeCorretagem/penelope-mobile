@@ -183,19 +183,23 @@
     "warning": "As análises preditivas de IA são estimativas baseadas na amostra disponível e podem apresentar imprecisões. Use-as como apoio à sua análise.",
     "title": "Tendências de mercado",
     "marketView": "VISÃO DE MERCADO",
-    "context": "Apartamentos em São Paulo · {{period}}",
-    "filters": "Filtros da análise",
+    "context": "{{neighborhood}} · {{period}}",
+    "filterTitle": "Filtros da análise",
     "note": "Os filtros serão aplicados ao gráfico e aos indicadores simultaneamente.",
     "ai": "Análise da IA",
     "priceEvolution": "Evolução do preço por m²",
     "median": "Mediana anual das transações válidas",
     "chart": "Gráfico de linha da evolução do preço por metro quadrado",
     "legend": "Preço mediano por m²",
+    "guides": {"title": "Guias de ITBI por ano", "subtitle": "Bairro selecionado · ano da transação", "unavailable": "Sem dados", "barLabel": "{{year}}: {{count}} guias", "noData": "Contagem de guias indisponível para este período.", "note": "Guias aceitas na carga. Podem incluir transações que não são vendas e não representam necessariamente vendas únicas."},
     "chartNote": "Acompanhe a direção dos preços no período selecionado."
     ,"analysis": "Na amostra de {{neighborhood}}, para {{area}}, os preços apresentam {{direction}} de {{variation}} no período de {{period}}. Esta é uma estimativa orientativa baseada nas transações da amostra filtrada, oferecida como apoio à leitura do mercado; não representa uma previsão certa nem substitui uma análise completa."
     ,"directions": {"up": "valorização", "down": "redução"}
-    ,"indicators": {"marketReading": "Leitura do mercado", "up": "Valorização {{value}}%", "down": "Redução {{value}}%", "comparison": "Comparação com o ano anterior na amostra filtrada.", "medianPrice": "Preço mediano m²", "latestYear": "Último ano disponível"}
+    ,"indicators": {"marketReading": "Variação nominal observada", "up": "+{{value}}%", "down": "-{{value}}%", "comparison": "Comparação com o ano anterior na amostra filtrada.", "medianPrice": "Mediana observada por m²", "latestYear": "Último ano disponível", "noComparison": "Sem comparação", "noYearBase": "Sem ano-base para {{year}}.", "yearComparison": "{{year}} sobre {{comparisonYear}}; {{sampleCount}} transações.", "observedArea": "ITBI {{year}}; área construída cadastrada."}
     ,"axis12k": "R$ 12 mil", "axis10k": "R$ 10 mil", "axis8k": "R$ 8 mil"
-    ,"filters": {"openOptions": "Toque para abrir as opções", "closeOptions": "Toque para fechar as opções", "optionsFor": "Opções de {{label}}", "period": {"label": "Período", "options": {"jan-2022-aug-2026": "Jan/2022 - Ago/2026", "last-year": "Último ano"}}, "neighborhood": {"label": "Bairro", "options": {"all": "Todos os bairros", "centro": "Centro", "jardim-america": "Jardim América"}}, "area": {"label": "Faixa de área construída", "options": {"all": "Todas as áreas", "up-to-100": "Até 100 m²", "over-100": "Acima de 100 m²"}}}
+    ,"filters": {"openOptions": "Toque para abrir as opções", "closeOptions": "Toque para fechar as opções", "optionsFor": "Opções de {{label}}", "period": {"label": "Período", "options": {"jan-2022-aug-2026": "Jan/2022 - Ago/2026", "last-year": "Último ano", "all-history": "Histórico completo", "last-5-years": "Últimos 5 anos"}}, "neighborhood": {"label": "Bairro", "options": {"all": "Todos os bairros", "centro": "Centro", "jardim-america": "Jardim América"}}, "area": {"label": "Faixa de área construída", "options": {"all": "Todas as áreas", "up-to-100": "Até 100 m²", "over-100": "Acima de 100 m²"}}}
+    ,"paymentCutoff": "pagamentos até {{period}}"
+    ,"neighborhoodFallback": "Bairro"
+    ,"forecast": {"title": "Previsão experimental", "signal": {"favorable": "Sinal favorável experimental", "neutral": "Sinal neutro experimental", "neutralDescription": "A variação prevista ficou dentro do erro médio do modelo em testes anteriores; por isso, o sinal não aponta alta ou queda com clareza.", "unfavorable": "Sinal desfavorável experimental", "unvalidated": "Sem validação suficiente"}, "change": "{{year}}: {{value}}% nominal estimado.", "median": "Mediana estimada de {{value}} por m², com base em {{count}} transações de {{year}}.", "modelError": "Modelo {{model}}. MAE no backtest: {{mae}} p.p.", "unavailableMetric": "indisponível", "disclaimer": "Estimativa nominal; não garante valorização ou lucro.", "explain": "Explicar com Gemini", "explaining": "Gerando explicação...", "explanationUnavailable": "A explicação Gemini está indisponível no momento.", "noForecast": "Ainda não há previsão calculada para este bairro. O histórico observado permanece disponível abaixo.", "propertyNeighborhoodUnavailable": "Não foi possível identificar um bairro deste imóvel com tendências de ITBI disponíveis. Escolha um bairro no filtro para consultar uma série disponível.", "loading": "Carregando dados de mercado...", "loadError": "Não foi possível carregar os dados deste bairro.", "loadNeighborhoodsError": "Não foi possível carregar as tendências. Tente novamente mais tarde.", "noNeighborhoods": "Ainda não há bairros com série de ITBI disponível.", "insufficientHistory": "Histórico insuficiente para desenhar o gráfico neste recorte.", "filterNote": "O período afeta o histórico observado; a previsão usa o último ano disponível."}
   }
 }

@@ -1,18 +1,27 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Tabs, useRouter } from 'expo-router'
+import { Tabs } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, spacing, styles } from '@shared/styles/style'
 import { useTranslation } from 'react-i18next'
-import { TabNavigationState } from '@react-navigation/bottom-tabs'
+import { APP_ROUTES } from '@constant/routes'
 
-type CustomTabBarProps = {
-  state: TabNavigationState
-  descriptors: Record<string, { options: any }>
+function getActivePropertyId(route: any) {
+  let currentRoute = route
+  let propertyId: string | undefined
+
+  while (currentRoute) {
+    const id = currentRoute.params?.id
+    if (typeof id === 'string' && id.trim()) propertyId = id
+    if (typeof id === 'number' && Number.isInteger(id)) propertyId = String(id)
+    const nestedState = currentRoute.state
+    currentRoute = nestedState?.routes?.[nestedState.index]
+  }
+
+  return propertyId
 }
 
-function CustomTabBar({ state, descriptors }: CustomTabBarProps) {
-  const router = useRouter()
+function CustomTabBar({ state, descriptors, navigation }: any) {
   return (
     <View style={[tabStyles.tabBar, styles.paddingTab]}>
       {state.routes.map((route: any, index: number) => {
@@ -26,20 +35,42 @@ function CustomTabBar({ state, descriptors }: CustomTabBarProps) {
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={() => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              })
+              if (event.defaultPrevented) return
+
               if (isActive) {
                 const nestedState = route.state
                 if (nestedState?.type === 'stack' && nestedState.index > 0) {
-                  router.dispatch({
+                  navigation.dispatch({
                     ...StackActions.popToTop(),
                     target: nestedState.key,
+                  })
+                  requestAnimationFrame(() => {
+                    navigation.emit({
+                      type: 'tabPress',
+                      target: route.key,
+                      canPreventDefault: true,
+                    })
                   })
                 }
                 return
               }
 
-              const href = route.name.replace(/\/index$/, '')
-console.log('Navigating to:', href)
-router.push({ pathname: `/${href}` as any })
+              if (!isActive) {
+                if (route.name === APP_ROUTES.trendAnalysis) {
+                  const activeTab = state.routes[state.index]
+                  const propertyId = activeTab?.name === APP_ROUTES.imoveis
+                    ? getActivePropertyId(activeTab)
+                    : undefined
+                  navigation.navigate(route.name, { propertyId: propertyId ?? '' })
+                } else {
+                  navigation.navigate(route.name)
+                }
+              }
             }}
             style={[tabStyles.tabItem, isActive && tabStyles.tabItemActive]}
           >

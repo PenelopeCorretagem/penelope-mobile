@@ -1,87 +1,286 @@
-import { useCallback, useMemo, useState } from 'react'
-import {
-  deriveAnnualPoints,
-  deriveAnnualVariation,
-  deriveMedianPrice,
-  filterTransactions,
-  formatCurrency,
-  localTrendAnalysisData,
-  mockTransactions,
-  TrendFilterKey,
-  TrendMetric,
-} from './TrendAnalysisModel'
+import { ApiRequestError } from '@shared/infrastructure/apiClient'
+import { useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getAdvertisementById } from '@properties/services/advertisementService'
+import {
+  explainNeighborhoodForecast,
+  getMarketNeighborhoods,
+  getNeighborhoodForecast,
+  getNeighborhoodTrend,
+  type ForecastExplanation,
+  type MarketForecast,
+  type MarketNeighborhood,
+  type MarketTrendSeries,
+} from '../../services/trendAnalysisService'
+import {
+  deriveGuidePoints,
+  deriveTrendPoints,
+  filterTrendYears,
+  formatCurrency,
+  formatPercent,
+  latestAvailableYear,
+  type TrendFilter,
+  type TrendFilterKey,
+  type TrendMetric,
+  type TrendPeriod,
+} from './TrendAnalysisModel'
+
+const PERIOD_OPTIONS: TrendPeriod[] = ['all-history', 'last-5-years']
+
+const normalizeNeighborhoodName = (value: string) => value
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .trim()
+  .toLocaleLowerCase('pt-BR')
 
 export function useTrendAnalysisViewModel() {
   const { t } = useTranslation()
-  const initialFilters = useMemo(
-    () => Object.fromEntries(localTrendAnalysisData.filters.map((filter) => [filter.key, filter.options[0]])) as Record<TrendFilterKey, string>,
-    [],
-  )
-  const [filters, setFilters] = useState<Record<TrendFilterKey, string>>(initialFilters)
+  const { propertyId: routePropertyId } = useLocalSearchParams<{ propertyId?: string | string[] }>()
+  const propertyId = Array.isArray(routePropertyId) ? routePropertyId[0] : routePropertyId
+  const [neighborhoods, setNeighborhoods] = useState<MarketNeighborhood[]>([])
+  const [selectedNeighborhoodKey, setSelectedNeighborhoodKey] = useState('')
+  const [unavailablePropertyNeighborhood, setUnavailablePropertyNeighborhood] = useState<string | null>(null)
+  const [period, setPeriod] = useState<TrendPeriod>('all-history')
+  const [series, setSeries] = useState<MarketTrendSeries | null>(null)
+  const [forecast, setForecast] = useState<MarketForecast | null>(null)
+  const [explanation, setExplanation] = useState<ForecastExplanation | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [explanationLoading, setExplanationLoading] = useState(false)
   const [expandedFilter, setExpandedFilter] = useState<TrendFilterKey | null>(null)
-  const selectedTransactions = useMemo(
-    () => filterTransactions(mockTransactions, filters.neighborhood, filters.area),
-    [filters.area, filters.neighborhood],
+  const selectionSource = useRef<'default' | 'property' | 'manual'>('default')
+
+  useEffect(() => {
+    let active = true
+    getMarketNeighborhoods()
+      .then((response) => {
+        if (!active) return
+        setNeighborhoods(response.neighborhoods)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (!active) return
+        setError(t('trend.forecast.loadNeighborhoodsError'))
+        setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (propertyId || neighborhoods.length === 0 || selectionSource.current !== 'default') return
+    setSelectedNeighborhoodKey((current) => current || neighborhoods[0].key)
+  }, [neighborhoods, propertyId])
+
+  useEffect(() => {
+    if (!propertyId) {
+      if (selectionSource.current === 'property') {
+        selectionSource.current = 'default'
+        setUnavailablePropertyNeighborhood(null)
+        setSelectedNeighborhoodKey(neighborhoods[0]?.key ?? '')
+      }
+      return
+    }
+    selectionSource.current = 'property'
+    if (neighborhoods.length === 0) return
+
+    const id = Number(propertyId)
+    let active = true
+    setUnavailablePropertyNeighborhood(null)
+    setSelectedNeighborhoodKey('')
+    setSeries(null)
+    setForecast(null)
+    setError(null)
+    setLoading(true)
+
+    if (!Number.isInteger(id) || id <= 0) {
+      setUnavailablePropertyNeighborhood('')
+      setLoading(false)
+      return () => {
+        active = false
+      }
+    }
+
+    getAdvertisementById(id)
+      .then((advertisement) => {
+        if (!active || selectionSource.current !== 'property') return
+        const neighborhoodName = advertisement?.property.address?.neighborhood?.trim() ?? ''
+        const addressRegion = advertisement?.property.address?.region?.trim() ?? ''
+        const normalizedNames = new Set([neighborhoodName, addressRegion]
+          .filter(Boolean)
+          .map(normalizeNeighborhoodName))
+        const match = neighborhoods.find((item) => normalizedNames.has(normalizeNeighborhoodName(item.name))
+          || normalizedNames.has(normalizeNeighborhoodName(item.key)))
+
+        if (match) {
+          setSelectedNeighborhoodKey(match.key)
+        } else {
+          setUnavailablePropertyNeighborhood(neighborhoodName)
+          setLoading(false)
+        }
+      })
+      .catch(() => {
+        if (!active || selectionSource.current !== 'property') return
+        setUnavailablePropertyNeighborhood('')
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [neighborhoods, propertyId])
+
+  useEffect(() => {
+    if (!selectedNeighborhoodKey) {
+      setSeries(null)
+      setForecast(null)
+      return
+    }
+    let active = true
+    setLoading(true)
+    setError(null)
+    setExplanation(null)
+    Promise.all([
+      getNeighborhoodTrend(selectedNeighborhoodKey),
+      getNeighborhoodForecast(selectedNeighborhoodKey).catch((requestError: unknown) => {
+        if (requestError instanceof ApiRequestError && requestError.status === 404) return null
+        throw requestError
+      }),
+    ])
+      .then(([nextSeries, nextForecast]) => {
+        if (!active) return
+        setSeries(nextSeries)
+        setForecast(nextForecast)
+      })
+      .catch(() => {
+        if (!active) return
+        setSeries(null)
+        setForecast(null)
+        setError(t('trend.forecast.loadError'))
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [selectedNeighborhoodKey])
+
+  const filterDefinitions = useMemo<TrendFilter[]>(() => [
+    {
+      key: 'neighborhood',
+      labelKey: 'trend.filters.neighborhood.label',
+      options: neighborhoods.map((item) => item.name),
+    },
+    { key: 'period', labelKey: 'trend.filters.period.label', options: PERIOD_OPTIONS },
+  ], [neighborhoods])
+
+  const filters: Record<TrendFilterKey, string> = {
+    neighborhood: neighborhoods.find((item) => item.key === selectedNeighborhoodKey)?.name
+      ?? unavailablePropertyNeighborhood
+      ?? '',
+    period,
+  }
+  const activeSeries = series?.neighborhood.key === selectedNeighborhoodKey ? series : null
+  const filteredYears = useMemo(
+    () => filterTrendYears(activeSeries?.years ?? [], period),
+    [period, activeSeries],
   )
-  const points = useMemo(() => deriveAnnualPoints(selectedTransactions), [selectedTransactions])
+  const points = useMemo(() => deriveTrendPoints(filteredYears), [filteredYears])
+  const guidePoints = useMemo(
+    () => deriveGuidePoints(activeSeries?.years ?? [], period),
+    [period, activeSeries],
+  )
+  const lastObservedYear = latestAvailableYear(filteredYears)
   const indicators = useMemo<TrendMetric[]>(() => {
-    const annualVariation = deriveAnnualVariation(selectedTransactions)
-    const direction = annualVariation >= 0 ? 'up' : 'down'
+    if (lastObservedYear?.medianPriceSqm == null) return []
+    const annualChange = lastObservedYear.nominalChangePct
+    const direction = annualChange === null || annualChange >= 0 ? 'up' : 'down'
     return [
       {
         title: t('trend.indicators.marketReading'),
-        value: t(`trend.indicators.${direction}`, { value: Math.abs(annualVariation).toFixed(1).replace('.', ',') }),
-        caption: t('trend.indicators.comparison'),
-        icon: 'business',
+        value: annualChange === null
+          ? t('trend.indicators.noComparison')
+          : t(`trend.indicators.${direction}`, {
+              value: Math.abs(annualChange).toFixed(1).replace('.', ','),
+            }),
+        caption: lastObservedYear.comparisonYear === null
+          ? t('trend.indicators.noYearBase', { year: lastObservedYear.year })
+          : t('trend.indicators.yearComparison', {
+              year: lastObservedYear.year,
+              comparisonYear: lastObservedYear.comparisonYear,
+              sampleCount: lastObservedYear.sampleCount,
+            }),
+        icon: 'trending-up',
         tone: 'pink',
         spansTwoColumns: true,
       },
       {
         title: t('trend.indicators.medianPrice'),
-        value: formatCurrency(deriveMedianPrice(selectedTransactions)),
-        caption: t('trend.indicators.latestYear'),
+        value: formatCurrency(lastObservedYear.medianPriceSqm),
+        caption: t('trend.indicators.observedArea', { year: lastObservedYear.year }),
         icon: 'card',
         tone: 'pink',
       },
     ]
-  }, [selectedTransactions, t])
-  const marketAnalysis = useMemo(() => {
-    const annualVariation = deriveAnnualVariation(selectedTransactions)
-    const direction = annualVariation >= 0 ? 'up' : 'down'
-    const variation = `${Math.abs(annualVariation).toFixed(1).replace('.', ',')}%`
-
-    return t('trend.analysis', {
-      neighborhood: t(`trend.filters.neighborhood.options.${filters.neighborhood}`),
-      area: t(`trend.filters.area.options.${filters.area}`),
-      period: t(`trend.filters.period.options.${filters.period}`),
-      direction: t(`trend.directions.${direction}`),
-      variation,
-    })
-  }, [filters.area, filters.neighborhood, filters.period, selectedTransactions, t])
+  }, [lastObservedYear, t])
 
   const selectFilter = useCallback((key: TrendFilterKey, value: string) => {
-    setFilters((current) => ({ ...current, [key]: value }))
+    if (key === 'period') {
+      setPeriod(value as TrendPeriod)
+    } else {
+      const selected = neighborhoods.find((item) => item.name === value)
+      if (selected) {
+        selectionSource.current = 'manual'
+        setUnavailablePropertyNeighborhood(null)
+        setSelectedNeighborhoodKey(selected.key)
+      }
+    }
     setExpandedFilter(null)
-  }, [])
+  }, [neighborhoods])
   const toggleFilter = useCallback((key: TrendFilterKey) => {
     setExpandedFilter((current) => (current === key ? null : key))
   }, [])
   const clearFilters = useCallback(() => {
-    setFilters(initialFilters)
+    setPeriod('all-history')
+    selectionSource.current = 'default'
+    setUnavailablePropertyNeighborhood(null)
+    setSelectedNeighborhoodKey(neighborhoods[0]?.key ?? '')
     setExpandedFilter(null)
-  }, [initialFilters])
+  }, [neighborhoods])
+
+  const requestExplanation = useCallback(async () => {
+    if (!forecast) return
+    setExplanationLoading(true)
+    try {
+      setExplanation(await explainNeighborhoodForecast(forecast.neighborhood.key))
+    } catch {
+      setExplanation({ status: 'UNAVAILABLE', text: null })
+    } finally {
+      setExplanationLoading(false)
+    }
+  }, [forecast])
 
   return {
-    ...localTrendAnalysisData,
+    neighborhoods,
+    unavailablePropertyNeighborhood,
+    series: activeSeries,
+    forecast,
+    explanation,
+    loading,
+    error,
+    explanationLoading,
     indicators,
-    marketAnalysis,
     points,
-    filterDefinitions: localTrendAnalysisData.filters,
+    guidePoints,
+    filterDefinitions,
     filters,
     expandedFilter,
     toggleFilter,
     selectFilter,
     clearFilters,
+    requestExplanation,
   }
 }
