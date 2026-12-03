@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import { APP_ROUTES } from "@shared/constants/routes";
 import { registerAccount } from "@auth/services/authService";
@@ -15,6 +15,7 @@ import {
 
 const MINIMUM_LOADING_VISIBLE_MS = 1000;
 const SUCCESS_MESSAGE_VISIBLE_MS = 1000;
+const FIELD_VALIDATION_DELAY_MS = 1000;
 
 export function useCadastroViewModel() {
   const [form, setForm] = useState<CadastroFormState>(createEmptyCadastroForm);
@@ -29,6 +30,18 @@ export function useCadastroViewModel() {
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const validationTimeouts = useRef<
+    Partial<Record<keyof CadastroFormState, ReturnType<typeof setTimeout>>>
+  >({});
+
+  useEffect(() => {
+    const timeouts = validationTimeouts.current;
+    return () => {
+      Object.values(timeouts).forEach((timeout) => {
+        if (timeout) clearTimeout(timeout);
+      });
+    };
+  }, []);
 
   const updateField = (field: keyof CadastroFormState, value: string) => {
     const fieldValue = field === "dataNascimento" ? maskCadastroDateInput(value) : value;
@@ -36,17 +49,32 @@ export function useCadastroViewModel() {
     setForm(nextForm);
 
     const shouldValidateField = step === 1 || Boolean(fieldErrors[field]);
-    const nextFieldError = shouldValidateField ? getCadastroFieldError(nextForm, field) : "";
-    setFieldErrors((prev) => ({
-      ...prev,
-      [field]: nextFieldError,
-    }));
+    const previousTimeout = validationTimeouts.current[field];
+    if (previousTimeout) clearTimeout(previousTimeout);
+    if (shouldValidateField) {
+      validationTimeouts.current[field] = setTimeout(() => {
+        const nextFieldError = getCadastroFieldError(nextForm, field);
+        setFieldErrors((prev) => ({
+          ...prev,
+          [field]: nextFieldError,
+        }));
+        delete validationTimeouts.current[field];
+      }, FIELD_VALIDATION_DELAY_MS);
+    } else {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+      delete validationTimeouts.current[field];
+    }
 
     setError(null);
     setSuccessMessage(null);
   };
 
   const handleSubmit = async () => {
+    Object.values(validationTimeouts.current).forEach((timeout) => {
+      if (timeout) clearTimeout(timeout);
+    });
+    validationTimeouts.current = {};
+
     const nextErrors = getCadastroFieldErrors(form);
     setFieldErrors(nextErrors);
 
@@ -98,6 +126,11 @@ export function useCadastroViewModel() {
   };
 
   const handleNext = () => {
+    Object.values(validationTimeouts.current).forEach((timeout) => {
+      if (timeout) clearTimeout(timeout);
+    });
+    validationTimeouts.current = {};
+
     const firstStepFields = ["nomeCompleto", "dataNascimento"] as const;
     const firstStepErrors = firstStepFields.reduce(
       (errors, field) => ({

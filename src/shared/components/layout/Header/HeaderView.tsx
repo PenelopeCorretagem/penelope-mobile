@@ -2,13 +2,14 @@ import { Ionicons } from '@expo/vector-icons'
 import { router, usePathname } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { isSettingsRootRoute, isSettingsSubmoduleRoute } from '@constant/routes'
 import SearchModalView from '@shared/components/layout/SearchModal'
 import NotificationsModalView from '@shared/components/layout/NotificationsModal'
 import { getUnreadNotificationCount } from '@service-penelopec/notificationService'
 import { useAuth } from '@shared/context/AuthContext'
 import Logo from '@shared/components/ui/Logo'
-import { colors, spacing, styles } from '@shared/styles/style'
+import { colors, spacing } from '@shared/styles/style'
 import { useTranslation } from 'react-i18next'
 
 export default function HeaderView() {
@@ -37,28 +38,26 @@ export default function HeaderView() {
 
   if (isSettingsSubmodule) {
     return (
-      <View style={[headerStyles.container, styles.paddingHeader]}>
-        {isSettingsSubmodule ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('header.back')}
-            onPress={() => router.back()}
-            style={headerStyles.iconButton}
-          >
-            <Ionicons name="arrow-back" size={22} color={colors.secondary} />
-          </Pressable>
-        ) : <View style={headerStyles.actionSpacer} />}
+      <SafeAreaView edges={['top']} style={headerStyles.container}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          onPress={() => router.back()}
+          style={headerStyles.iconButton}
+        >
+          <Ionicons name="arrow-back" size={22} color={colors.secondary} />
+        </Pressable>
         <View style={headerStyles.titleContainer}>
           <Text style={headerStyles.title}>{t('header.settings')}</Text>
         </View>
         <View style={headerStyles.actionSpacer} />
-      </View>
+      </SafeAreaView>
     )
   }
 
   return (
     <>
-      <View style={[headerStyles.container, styles.paddingHeader]}>
+      <SafeAreaView edges={['top']} style={headerStyles.container}>
         <Logo width={110} height={42} color={colors.primary} />
 
         <View style={headerStyles.actions}>
@@ -83,7 +82,7 @@ export default function HeaderView() {
             </Pressable>
           ) : null}
         </View>
-      </View>
+      </SafeAreaView>
 
       <SearchModalView visible={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
       {isAuthenticated ? (
@@ -108,6 +107,8 @@ const headerStyles = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,

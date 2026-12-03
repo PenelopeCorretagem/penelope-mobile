@@ -30,6 +30,7 @@ type AuthScreenProps = {
   secondaryActionLabel?: string
   secondaryActionHref?: string
   statusMessage?: string
+  statusTitle?: string
   statusVariant?: AlertVariant
   statusLoading?: boolean
 }
@@ -54,6 +55,7 @@ export default function AuthScreenView({
   secondaryActionLabel,
   secondaryActionHref,
   statusMessage,
+  statusTitle,
   statusVariant,
   statusLoading,
 }: AuthScreenProps) {
@@ -88,6 +90,7 @@ export default function AuthScreenView({
             secondaryActionLabel={secondaryActionLabel}
             secondaryActionHref={secondaryActionHref}
             statusMessage={statusMessage}
+            statusTitle={statusTitle}
             statusVariant={statusVariant}
             statusLoading={statusLoading}
           />

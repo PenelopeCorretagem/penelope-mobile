@@ -3,6 +3,8 @@ import { router } from 'expo-router'
 import { APP_ROUTES } from '@shared/constants/routes'
 import { authenticate, validateAccessToken } from '@auth/services/authService'
 import { clearAccessToken, getAccessToken, saveAccessToken, setSessionExpiredHandler } from '@shared/infrastructure/authTokenStorage'
+import { unregisterDeviceToken } from '@shared/services/pushNotificationService'
+import * as Notifications from 'expo-notifications'
 
 type AuthContextValue = {
   isLoading: boolean
@@ -58,12 +60,40 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setAccessToken(token)
     },
     logout: async () => {
+      // Unregister push token before clearing session (with short timeout)
+      try {
+        const token = await getAccessToken()
+        if (token) {
+          const controller = new AbortController()
+          const timeoutId = setTimeout(() => controller.abort(), 3000)
+          await unregisterDeviceToken(token)
+          clearTimeout(timeoutId)
+        }
+      } catch {
+        // Ignore errors, continue with logout
+      }
+
       await clearAccessToken()
+      await Notifications.setBadgeCountAsync(0)
       setAccessToken(null)
       router.replace(`/${APP_ROUTES.root}`)
     },
     deleteAccount: async () => {
+      // Unregister push token before clearing session (with short timeout)
+      try {
+        const token = await getAccessToken()
+        if (token) {
+          const controller = new AbortController()
+          const timeoutId = setTimeout(() => controller.abort(), 3000)
+          await unregisterDeviceToken(token)
+          clearTimeout(timeoutId)
+        }
+      } catch {
+        // Ignore errors, continue with delete
+      }
+
       await clearAccessToken()
+      await Notifications.setBadgeCountAsync(0)
       setAccessToken(null)
       router.replace(`/${APP_ROUTES.root}`)
     },

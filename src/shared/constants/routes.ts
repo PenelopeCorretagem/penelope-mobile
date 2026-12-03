@@ -12,6 +12,7 @@ export const APP_ROUTES = {
     contato: 'configuracoes/contato',
     senha: 'configuracoes/senha',
     recuperacao_senha: 'configuracoes/recuperar-senha',
+    notificacoes: 'configuracoes/notificacoes',
     imoveis: 'imoveis',
     detalhes: 'imoveis/detalhes-imovel',
     detalhesGaleria: 'galeria',

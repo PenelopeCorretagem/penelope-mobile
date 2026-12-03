@@ -13,6 +13,7 @@ export class ApiRequestError extends Error {
 type ApiRequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   token?: string | null;
+  signal?: AbortSignal;
 };
 
 function resolveApiBaseUrl() {
@@ -42,7 +43,7 @@ async function resolveErrorMessage(response: Response) {
 
 export async function apiRequest<T>(
   path: string,
-  { body, token, ...options }: ApiRequestOptions = {},
+  { body, token, signal, ...options }: ApiRequestOptions = {},
 ): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
@@ -59,6 +60,7 @@ export async function apiRequest<T>(
     ...options,
     body: body === undefined ? undefined : JSON.stringify(body),
     headers,
+    signal,
   });
 
   if (!response.ok) {

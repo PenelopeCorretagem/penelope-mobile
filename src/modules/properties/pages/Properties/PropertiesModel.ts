@@ -198,11 +198,19 @@ const isPropertyPhoto = (image: PropertyImage) => {
     || description === 'imagem'
 }
 
+const isCoverImage = (image: PropertyImage) => {
+  const description = image.type?.description?.trim().toLocaleLowerCase('pt-BR')
+
+  return image.type?.id === MEDIA_TYPES.COVER
+    || description === 'capa'
+    || description === 'cover'
+}
+
 export const getAdvertisementImageUrls = (advertisement: Advertisement) => {
   const images = advertisement.property.images ?? []
   const photoImages = images.filter(isPropertyPhoto)
-  const coverImages = photoImages.filter((image) => image.type?.id === MEDIA_TYPES.COVER)
-  const otherImages = photoImages.filter((image) => image.type?.id !== MEDIA_TYPES.COVER)
+  const coverImages = photoImages.filter(isCoverImage)
+  const otherImages = photoImages.filter((image) => !isCoverImage(image))
 
   return [...coverImages, ...otherImages]
     .map((image) => image.url)

@@ -15,7 +15,7 @@ export const badgeIcons: Record<BadgeType, BadgeIcon> = {
 
 export const formatBadgeScore = (badge: PropertyBadge) =>
   badge.status === 'CALCULATED' && badge.score !== null
-    ? `${badge.score.toFixed(1).replace('.', ',')}/10`
+    ? `${Math.min(10, Math.ceil(badge.score))}/10`
     : null
 
 export const isBadgeAvailable = (badge: PropertyBadge) =>

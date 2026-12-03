@@ -9,6 +9,7 @@ export type AlertVariant = 'error' | 'success' | 'info'
 
 type AlertViewProps = {
   message: string
+  title?: string
   variant?: AlertVariant
   loading?: boolean
   presentation?: 'inline' | 'modal'
@@ -17,6 +18,7 @@ type AlertViewProps = {
 
 export default function AlertView({
   message,
+  title,
   variant = 'error',
   loading = false,
   presentation = 'inline',
@@ -98,7 +100,7 @@ export default function AlertView({
               </Pressable>
             </View>
             <Text style={styles.modalEyebrow}>{t('alert.eyebrow')}</Text>
-            <Text style={styles.modalTitle}>{t('alert.title')}</Text>
+            <Text style={styles.modalTitle}>{title ?? t('alert.title')}</Text>
             <Text style={styles.modalMessage}>{message}</Text>
             {loading ? (
               <ActivityIndicator color={colors.primary} size="small" />

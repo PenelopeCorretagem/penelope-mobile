@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useScrollToTop } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
-import { Alert, Animated, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useRef } from 'react'
+import { Alert, Image, LayoutAnimation, Platform, Pressable, ScrollView, StyleSheet, Text, UIManager, View } from 'react-native'
 import { useAuth } from '@shared/context/AuthContext'
 import { APP_ROUTES } from '@shared/constants/routes'
 import SettingsOption from '../../components/SettingsOption'
@@ -11,6 +11,16 @@ import { useProfileViewModel } from '@settings/submodules/acount/pages/Account/u
 import { colors, spacing, styles as sharedStyles } from '@shared/styles/style'
 import { useTranslation } from 'react-i18next'
 import { useSettingsViewModel } from './useSettingsViewModel'
+
+if (Platform.OS === 'android') {
+  UIManager.setLayoutAnimationEnabledExperimental?.(true)
+}
+
+const LANGUAGE_DROPDOWN_LAYOUT = LayoutAnimation.create(
+  160,
+  LayoutAnimation.Types.easeInEaseOut,
+  LayoutAnimation.Properties.opacity,
+)
 
 export default function SettingsView() {
   const scrollRef = useRef<ScrollView>(null)
@@ -25,38 +35,21 @@ export default function SettingsView() {
     supportedLanguages,
     toggleLanguageList,
   } = useSettingsViewModel()
-  const languageListHeight = useRef(new Animated.Value(0)).current
-  const languageListOpacity = useRef(new Animated.Value(0)).current
-  const [measuredLanguageListHeight, setMeasuredLanguageListHeight] = useState(0)
 
-  useEffect(() => {
-    if (measuredLanguageListHeight === 0) {
-      return
-    }
+  const handleToggleLanguageList = () => {
+    LayoutAnimation.configureNext(LANGUAGE_DROPDOWN_LAYOUT)
+    toggleLanguageList()
+  }
 
-    const animation = Animated.parallel([
-      Animated.timing(languageListHeight, {
-        duration: 220,
-        toValue: isLanguageListOpen ? measuredLanguageListHeight : 0,
-        useNativeDriver: false,
-      }),
-      Animated.timing(languageListOpacity, {
-        duration: 180,
-        toValue: isLanguageListOpen ? 1 : 0,
-        useNativeDriver: true,
-      }),
-    ])
-
-    animation.start()
-
-    return () => {
-      animation.stop()
-    }
-  }, [isLanguageListOpen, languageListHeight, languageListOpacity, measuredLanguageListHeight])
+  const handleSelectLanguage = (language: string) => {
+    LayoutAnimation.configureNext(LANGUAGE_DROPDOWN_LAYOUT)
+    selectLanguage(language)
+  }
 
   const options = {
     profile: { title: t('settings.profile'), description: t('settings.profileDescription'), icon: 'person-circle-outline' as const, href: APP_ROUTES.conta },
     password: { title: t('settings.changePassword'), description: t('settings.changePasswordDescription'), icon: 'lock-closed-outline' as const, href: APP_ROUTES.senha },
+    notifications: { title: t('settings.notifications'), description: t('settings.notificationsDescription'), icon: 'notifications-outline' as const, href: APP_ROUTES.notificacoes },
     contact: { title: t('settings.contact'), description: t('settings.contactDescription'), icon: 'mail-outline' as const, href: APP_ROUTES.contato },
     about: { title: t('settings.about'), description: t('settings.aboutDescription'), icon: 'information-circle-outline' as const, href: APP_ROUTES.sobre },
     logout: { title: t('settings.logout'), description: t('settings.logoutDescription'), href: APP_ROUTES.root, icon: 'log-out-outline' as const },
@@ -105,6 +98,7 @@ export default function SettingsView() {
       </SettingsSection>
 
       <SettingsSection title={t('settings.application')}>
+        <SettingsOption {...options.notifications} />
         <SettingsOption {...options.contact} />
         <SettingsOption {...options.about} />
         <SettingsOption
@@ -112,22 +106,12 @@ export default function SettingsView() {
           description={`${t('settings.languageDescription')}: ${getLanguageLabel(activeLanguage, t)}`}
           icon="language-outline"
           isExpanded={isLanguageListOpen}
-          onPress={toggleLanguageList}
+          onPress={handleToggleLanguageList}
         />
-        <Animated.View
-          pointerEvents={isLanguageListOpen ? 'auto' : 'none'}
-          style={[styles.languageListContainer, { height: languageListHeight, opacity: languageListOpacity }]}
-        >
+        {isLanguageListOpen ? (
           <View
-            accessibilityElementsHidden={!isLanguageListOpen}
             accessibilityRole="menu"
-            importantForAccessibility={isLanguageListOpen ? 'yes' : 'no-hide-descendants'}
-            onLayout={(event) => {
-              const nextHeight = event.nativeEvent.layout.height
-              setMeasuredLanguageListHeight((currentHeight) => (
-                Math.abs(currentHeight - nextHeight) < 0.5 ? currentHeight : nextHeight
-              ))
-            }}
+            importantForAccessibility="yes"
             style={styles.languageList}
           >
             {supportedLanguages.map((language) => {
@@ -138,18 +122,22 @@ export default function SettingsView() {
                   key={language}
                   accessibilityRole="menuitem"
                   accessibilityState={{ selected: isSelected }}
-                  onPress={() => selectLanguage(language)}
-                  style={styles.languageOption}
+                  onPress={() => handleSelectLanguage(language)}
+                  style={[styles.languageOption, isSelected && styles.languageOptionSelected]}
                 >
                   <Text style={[styles.languageText, isSelected && styles.selectedLanguageText]}>
                     {getLanguageLabel(language, t)}
                   </Text>
-                  {isSelected ? <Ionicons name="checkmark" size={20} color={colors.primary} /> : null}
+                  <Ionicons
+                    name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={20}
+                    color={isSelected ? colors.primary : colors.mutedText}
+                  />
                 </Pressable>
               )
             })}
           </View>
-        </Animated.View>
+        ) : null}
         <SettingsOption
           {...options.logout}
           tone="danger"
@@ -238,25 +226,28 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 12,
   },
-  languageListContainer: {
-    overflow: 'hidden',
-  },
   languageList: {
     backgroundColor: colors.white,
     borderBottomColor: colors.primaryLight,
     borderBottomWidth: StyleSheet.hairlineWidth,
     paddingBottom: spacing.sm,
     paddingLeft: spacing.xl + spacing.md,
+    paddingRight: spacing.sm,
     paddingTop: spacing.sm,
   },
   languageOption: {
     alignItems: 'center',
+    borderRadius: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
+  languageOptionSelected: {
+    backgroundColor: '#f9edf5',
+  },
   languageText: {
+    flex: 1,
     color: colors.text,
     fontSize: 15,
   },

@@ -148,8 +148,10 @@ const tabStyles = StyleSheet.create({
     backgroundColor: '#f9edf5',
   },
   tabLabel: {
+    alignSelf: 'stretch',
     fontSize: 11,
     fontWeight: '600',
     marginTop: 4,
+    textAlign: 'center',
   },
 })
