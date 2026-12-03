@@ -1,30 +1,39 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Tabs } from 'expo-router'
-import { StackActions } from 'expo-router/react-navigation'
+import { router, Tabs } from 'expo-router'
+import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, spacing, styles } from '@shared/styles/style'
 import { useTranslation } from 'react-i18next'
 import { APP_ROUTES } from '@constant/routes'
 
-function getActivePropertyId(route: any) {
+type RouteWithNestedState = {
+  params?: unknown
+  state?: {
+    index?: number
+    routes?: RouteWithNestedState[]
+  }
+}
+
+function getActivePropertyId(route: RouteWithNestedState | undefined) {
   let currentRoute = route
   let propertyId: string | undefined
 
   while (currentRoute) {
-    const id = currentRoute.params?.id
+    const params = currentRoute.params
+    const id = params && typeof params === 'object' && 'id' in params ? params.id : undefined
     if (typeof id === 'string' && id.trim()) propertyId = id
     if (typeof id === 'number' && Number.isInteger(id)) propertyId = String(id)
     const nestedState = currentRoute.state
-    currentRoute = nestedState?.routes?.[nestedState.index]
+    currentRoute = nestedState?.routes?.[nestedState.index ?? -1]
   }
 
   return propertyId
 }
 
-function CustomTabBar({ state, descriptors, navigation }: any) {
+function CustomTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   return (
     <View style={[tabStyles.tabBar, styles.paddingTab]}>
-      {state.routes.map((route: any, index: number) => {
+      {state.routes.map((route, index) => {
         const { options } = descriptors[route.key]
         const isActive = state.index === index
         const label = options.title ?? route.name
@@ -35,7 +44,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={() => {
-              const event = navigation.emit({
+              const event = emitter.emit({
                 type: 'tabPress',
                 target: route.key,
                 canPreventDefault: true,
@@ -43,14 +52,10 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
               if (event.defaultPrevented) return
 
               if (isActive) {
-                const nestedState = route.state
-                if (nestedState?.type === 'stack' && nestedState.index > 0) {
-                  navigation.dispatch({
-                    ...StackActions.popToTop(),
-                    target: nestedState.key,
-                  })
+                if (router.canDismiss()) {
+                  router.dismissAll()
                   requestAnimationFrame(() => {
-                    navigation.emit({
+                    emitter.emit({
                       type: 'tabPress',
                       target: route.key,
                       canPreventDefault: true,
@@ -66,9 +71,9 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
                   const propertyId = activeTab?.name === APP_ROUTES.imoveis
                     ? getActivePropertyId(activeTab)
                     : undefined
-                  navigation.navigate(route.name, { propertyId: propertyId ?? '' })
+                  descriptors[route.key].navigation.navigate(route.name, { propertyId: propertyId ?? '' })
                 } else {
-                  navigation.navigate(route.name)
+                  navigateToTab(route.key)
                 }
               }
             }}
@@ -104,19 +109,19 @@ export default function TabLayout() {
     >
       <Tabs.Screen
         name="imoveis"
-        options={{ title: t('common.properties'), tabBarIcon: ({ color, size }) => <Ionicons name="search" size={size} color={color} /> }}
+        options={{ title: t('common.properties'), tabBarIcon: ({ focused, size }) => <Ionicons name="search" size={size} color={focused ? colors.primary : colors.secondaryLight} /> }}
       />
       <Tabs.Screen
         name="favoritos"
-        options={{ title: t('common.favorites'), tabBarIcon: ({ color, size }) => <Ionicons name="heart" size={size} color={color} /> }}
+        options={{ title: t('common.favorites'), tabBarIcon: ({ focused, size }) => <Ionicons name="heart" size={size} color={focused ? colors.primary : colors.secondaryLight} /> }}
       />
       <Tabs.Screen
         name="trend-analysis"
-        options={{ title: t('trend.title'), tabBarIcon: ({ color, size }) => <Ionicons name="stats-chart-outline" size={size} color={color} /> }}
+        options={{ title: t('trend.title'), tabBarIcon: ({ focused, size }) => <Ionicons name="stats-chart-outline" size={size} color={focused ? colors.primary : colors.secondaryLight} /> }}
       />
       <Tabs.Screen
         name="configuracoes"
-        options={{ title: t('header.settings'), tabBarIcon: ({ color, size }) => <Ionicons name="settings-outline" size={size} color={color} /> }}
+        options={{ title: t('header.settings'), tabBarIcon: ({ focused, size }) => <Ionicons name="settings-outline" size={size} color={focused ? colors.primary : colors.secondaryLight} /> }}
       />
     </Tabs>
   )

@@ -146,7 +146,7 @@
     "interpretingShort": "Interpretando...",
     "sortOptions": {"distance": "Mais próximos", "asc": "A a Z", "desc": "Z a A"},
     "typeOptions": {"LANCAMENTO": "Lançamentos", "DISPONIVEL": "Disponíveis", "EM_OBRAS": "Em Obras"},
-    "errors": {"speechRecognition": "Não foi possível reconhecer sua fala.", "maxLength": "A busca pode ter no máximo 500 caracteres.", "aiInterpretation": "Não foi possível interpretar sua busca com IA.", "voiceUnavailable": "Pesquisa por voz indisponível neste ambiente. Use um development build do aplicativo.", "microphonePermission": "Permissão de microfone negada. Habilite o acesso para usar a pesquisa por voz.", "voiceStart": "Não foi possível iniciar a pesquisa por voz."},
+    "errors": {"speechRecognition": "Não foi possível reconhecer sua fala.", "maxLength": "A busca pode ter no máximo 500 caracteres.", "aiInterpretation": "Não foi possível interpretar sua busca com IA.", "authenticationRequired": "Entre na sua conta para usar a pesquisa com IA.", "aiUnavailable": "A pesquisa com IA está temporariamente indisponível por alta demanda. Tente novamente em alguns instantes.", "voiceUnavailable": "Pesquisa por voz indisponível neste ambiente. Use um development build do aplicativo.", "microphonePermission": "Permissão de microfone negada. Habilite o acesso para usar a pesquisa por voz.", "voiceStart": "Não foi possível iniciar a pesquisa por voz."},
     "history": {"minBedrooms": "{{count}}+ dormitórios", "maxPrice": "Até {{price}}", "filtered": "Pesquisa com filtros"}
   },
   "properties": {

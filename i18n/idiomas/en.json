@@ -146,7 +146,7 @@
     "interpretingShort": "Interpreting...",
     "sortOptions": {"distance": "Closest", "asc": "A to Z", "desc": "Z to A"},
     "typeOptions": {"LANCAMENTO": "New developments", "DISPONIVEL": "Available", "EM_OBRAS": "Under construction"},
-    "errors": {"speechRecognition": "We couldn't recognize your speech.", "maxLength": "Searches can be up to 500 characters.", "aiInterpretation": "We couldn't interpret your search with AI.", "voiceUnavailable": "Voice search is unavailable in this environment. Use a development build of the app.", "microphonePermission": "Microphone permission was denied. Enable access to use voice search.", "voiceStart": "We couldn't start voice search."},
+    "errors": {"speechRecognition": "We couldn't recognize your speech.", "maxLength": "Searches can be up to 500 characters.", "aiInterpretation": "We couldn't interpret your search with AI.", "authenticationRequired": "Sign in to use AI search.", "aiUnavailable": "AI search is temporarily unavailable due to high demand. Please try again in a few moments.", "voiceUnavailable": "Voice search is unavailable in this environment. Use a development build of the app.", "microphonePermission": "Microphone permission was denied. Enable access to use voice search.", "voiceStart": "We couldn't start the voice search."},
     "history": {"minBedrooms": "{{count}}+ bedrooms", "maxPrice": "Up to {{price}}", "filtered": "Filtered search"}
   },
   "properties": {
