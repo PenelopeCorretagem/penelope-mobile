@@ -40,8 +40,10 @@ export function useTrendAnalysisViewModel() {
   const propertyId = Array.isArray(routePropertyId) ? routePropertyId[0] : routePropertyId
   const [neighborhoods, setNeighborhoods] = useState<MarketNeighborhood[]>([])
   const [selectedNeighborhoodKey, setSelectedNeighborhoodKey] = useState('')
+  const [draftNeighborhoodKey, setDraftNeighborhoodKey] = useState('')
   const [unavailablePropertyNeighborhood, setUnavailablePropertyNeighborhood] = useState<string | null>(null)
   const [period, setPeriod] = useState<TrendPeriod>('all-history')
+  const [draftPeriod, setDraftPeriod] = useState<TrendPeriod>('all-history')
   const [series, setSeries] = useState<MarketTrendSeries | null>(null)
   const [forecast, setForecast] = useState<MarketForecast | null>(null)
   const [explanation, setExplanation] = useState<ForecastExplanation | null>(null)
@@ -50,6 +52,14 @@ export function useTrendAnalysisViewModel() {
   const [explanationLoading, setExplanationLoading] = useState(false)
   const [expandedFilter, setExpandedFilter] = useState<TrendFilterKey | null>(null)
   const selectionSource = useRef<'default' | 'property' | 'manual'>('default')
+  const draftTouched = useRef(false)
+
+  const beginFilterEdit = useCallback(() => {
+    setDraftNeighborhoodKey(selectedNeighborhoodKey)
+    setDraftPeriod(period)
+    draftTouched.current = false
+    setExpandedFilter(null)
+  }, [period, selectedNeighborhoodKey])
 
   useEffect(() => {
     let active = true
@@ -71,7 +81,9 @@ export function useTrendAnalysisViewModel() {
 
   useEffect(() => {
     if (propertyId || neighborhoods.length === 0 || selectionSource.current !== 'default') return
-    setSelectedNeighborhoodKey((current) => current || neighborhoods[0].key)
+    const defaultKey = neighborhoods[0].key
+    setSelectedNeighborhoodKey((current) => current || defaultKey)
+    setDraftNeighborhoodKey((current) => current || defaultKey)
   }, [neighborhoods, propertyId])
 
   useEffect(() => {
@@ -116,6 +128,7 @@ export function useTrendAnalysisViewModel() {
 
         if (match) {
           setSelectedNeighborhoodKey(match.key)
+          if (!draftTouched.current) setDraftNeighborhoodKey(match.key)
         } else {
           setUnavailablePropertyNeighborhood(neighborhoodName)
           setLoading(false)
@@ -228,28 +241,34 @@ export function useTrendAnalysisViewModel() {
   }, [lastObservedYear, t])
 
   const selectFilter = useCallback((key: TrendFilterKey, value: string) => {
+    draftTouched.current = true
     if (key === 'period') {
-      setPeriod(value as TrendPeriod)
+      setDraftPeriod(value as TrendPeriod)
     } else {
       const selected = neighborhoods.find((item) => item.name === value)
       if (selected) {
-        selectionSource.current = 'manual'
-        setUnavailablePropertyNeighborhood(null)
-        setSelectedNeighborhoodKey(selected.key)
+        setDraftNeighborhoodKey(selected.key)
+        setExpandedFilter(null)
       }
     }
-    setExpandedFilter(null)
   }, [neighborhoods])
   const toggleFilter = useCallback((key: TrendFilterKey) => {
     setExpandedFilter((current) => (current === key ? null : key))
   }, [])
   const clearFilters = useCallback(() => {
-    setPeriod('all-history')
-    selectionSource.current = 'default'
-    setUnavailablePropertyNeighborhood(null)
-    setSelectedNeighborhoodKey(neighborhoods[0]?.key ?? '')
-    setExpandedFilter(null)
+    draftTouched.current = true
+    setDraftPeriod('all-history')
+    setDraftNeighborhoodKey(neighborhoods[0]?.key ?? '')
   }, [neighborhoods])
+  const applyFilters = useCallback(() => {
+    if (draftNeighborhoodKey !== selectedNeighborhoodKey) {
+      selectionSource.current = 'manual'
+      setUnavailablePropertyNeighborhood(null)
+      setSelectedNeighborhoodKey(draftNeighborhoodKey)
+    }
+    setPeriod(draftPeriod)
+    setExpandedFilter(null)
+  }, [draftNeighborhoodKey, draftPeriod, selectedNeighborhoodKey])
 
   const requestExplanation = useCallback(async () => {
     if (!forecast) return
@@ -277,10 +296,18 @@ export function useTrendAnalysisViewModel() {
     guidePoints,
     filterDefinitions,
     filters,
+    draftFilters: {
+      neighborhood: neighborhoods.find((item) => item.key === draftNeighborhoodKey)?.name
+        ?? unavailablePropertyNeighborhood
+        ?? '',
+      period: draftPeriod,
+    },
     expandedFilter,
+    beginFilterEdit,
     toggleFilter,
     selectFilter,
     clearFilters,
+    applyFilters,
     requestExplanation,
   }
 }
