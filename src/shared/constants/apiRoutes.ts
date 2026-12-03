@@ -25,6 +25,13 @@ export const API_ROUTES = {
       `/v1/users/me/notifications/${userNotificationId}`,
     notificationRead: (userNotificationId: number) =>
       `/v1/users/me/notifications/${userNotificationId}/read`,
+    notificationUnreadCount: '/v1/users/me/notifications/unread-count',
+    notificationReadAll: '/v1/users/me/notifications/read-all',
+    notificationPreferences: '/v1/users/me/notifications/preferences',
+  },
+  devices: {
+    collection: '/v1/devices',
+    byToken: (expoPushToken: string) => `/v1/devices/${encodeURIComponent(expoPushToken)}`,
   },
   propertyMedia: {
     collection: '/imagem_empreendimento',

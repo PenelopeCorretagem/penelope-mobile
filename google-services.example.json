@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "SUBSTITUA_PELO_NUMERO_DO_PROJETO",
+    "project_id": "SUBSTITUA_PELO_ID_DO_PROJETO",
+    "storage_bucket": "SUBSTITUA_PELO_BUCKET"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "SUBSTITUA_PELO_APP_ID_ANDROID",
+        "android_client_info": {
+          "package_name": "com.penelope.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "SUBSTITUA_PELA_CHAVE_DA_API_FIREBASE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

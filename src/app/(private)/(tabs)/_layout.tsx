@@ -1,11 +1,18 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Tabs } from 'expo-router'
+import { Tabs, useRouter } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, spacing, styles } from '@shared/styles/style'
 import { useTranslation } from 'react-i18next'
+import { TabNavigationState } from '@react-navigation/bottom-tabs'
 
-function CustomTabBar({ state, descriptors, navigation }: any) {
+type CustomTabBarProps = {
+  state: TabNavigationState
+  descriptors: Record<string, { options: any }>
+}
+
+function CustomTabBar({ state, descriptors }: CustomTabBarProps) {
+  const router = useRouter()
   return (
     <View style={[tabStyles.tabBar, styles.paddingTab]}>
       {state.routes.map((route: any, index: number) => {
@@ -19,34 +26,20 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={() => {
-              const event = navigation.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              })
-              if (event.defaultPrevented) return
-
               if (isActive) {
                 const nestedState = route.state
                 if (nestedState?.type === 'stack' && nestedState.index > 0) {
-                  navigation.dispatch({
+                  router.dispatch({
                     ...StackActions.popToTop(),
                     target: nestedState.key,
-                  })
-                  requestAnimationFrame(() => {
-                    navigation.emit({
-                      type: 'tabPress',
-                      target: route.key,
-                      canPreventDefault: true,
-                    })
                   })
                 }
                 return
               }
 
-              if (!isActive) {
-                navigation.navigate(route.name)
-              }
+              const href = route.name.replace(/\/index$/, '')
+console.log('Navigating to:', href)
+router.push({ pathname: `/${href}` as any })
             }}
             style={[tabStyles.tabItem, isActive && tabStyles.tabItemActive]}
           >
@@ -124,8 +117,10 @@ const tabStyles = StyleSheet.create({
     backgroundColor: '#f9edf5',
   },
   tabLabel: {
+    alignSelf: 'stretch',
     fontSize: 11,
     fontWeight: '600',
     marginTop: 4,
+    textAlign: 'center',
   },
 })

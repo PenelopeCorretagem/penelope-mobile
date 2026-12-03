@@ -15,7 +15,6 @@ export function useSettingsViewModel() {
   }, [])
 
   const selectLanguage = useCallback((language: string) => {
-    setIsLanguageListOpen(false)
     void i18n.changeLanguage(language)
   }, [])
 

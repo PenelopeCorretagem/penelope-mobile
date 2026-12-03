@@ -7,6 +7,7 @@ export default function PasswordRecoveryView() {
   const { t } = useTranslation()
   const {
     email,
+    fieldError,
     error,
     successMessage,
     isSubmitting,
@@ -22,6 +23,7 @@ export default function PasswordRecoveryView() {
       value: email,
       keyboardType: 'email-address',
       autoCapitalize: 'none',
+      error: fieldError ? t(fieldError, { defaultValue: fieldError }) : '',
       onChangeText: updateEmail,
     },
   ]
@@ -36,6 +38,7 @@ export default function PasswordRecoveryView() {
       isSubmitting={isSubmitting}
       onSubmit={handleSubmit}
       statusMessage={successMessage ?? (isSubmitting ? t('auth.sendingInstructions') : error ?? undefined)}
+      statusTitle={t('auth.passwordRecoveryStatusTitle')}
       statusVariant={successMessage ? 'success' : error ? 'error' : 'info'}
       statusLoading={isSubmitting && !successMessage && !error}
       secondaryPrompt={t('auth.rememberedPassword')}

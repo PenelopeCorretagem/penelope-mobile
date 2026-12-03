@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Alert, FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Alert, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { PROPERTY_TYPES } from '@constant/propertyTypes'
 import { APP_ROUTES } from '@shared/constants/routes'
 import type { Advertisement } from '@properties/types/advertisement'
@@ -9,7 +9,7 @@ import Heading from '@shared/components/ui/Heading'
 import Text from '@shared/components/ui/Text'
 import { useFavorites } from '@shared/context/FavoritesContext'
 import { colors, spacing } from '@shared/styles/style'
-import { getAdvertisementCardImageUrls } from '@properties/pages/Properties/PropertiesModel'
+import { getCoverImageUrl } from '@properties/pages/Properties/PropertiesModel'
 import { useTranslation } from 'react-i18next'
 
 type AdvertisementCardProps = {
@@ -23,8 +23,7 @@ export default function AdvertisementCardView({ advertisement, width }: Advertis
   const { isFavorite, toggleFavorite } = useFavorites()
   const { width: windowWidth } = useWindowDimensions()
   const cardWidth = width ?? windowWidth - spacing.md * 2
-  const imageUrls = getAdvertisementCardImageUrls(advertisement)
-  const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const coverImageUrl = getCoverImageUrl(advertisement)
   const [isFavoriteUpdating, setIsFavoriteUpdating] = useState(false)
   const amenities = property.amenities?.slice(0, 4) ?? []
   const detail = `${property.area ?? '?'} m² - ${property.numberOfRooms ?? '?'} dormitórios`
@@ -54,27 +53,13 @@ export default function AdvertisementCardView({ advertisement, width }: Advertis
   return (
     <View style={[styles.card, { width: cardWidth }]}>
       <View style={styles.imageContainer}>
-        <FlatList
-          data={imageUrls}
-          decelerationRate="fast"
-          horizontal
-          keyExtractor={(url, index) => `${url}-${index}`}
-          nestedScrollEnabled
-          onScroll={({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
-            const pageWidth = nativeEvent.layoutMeasurement.width
-            if (pageWidth > 0) setActiveImageIndex(Math.round(nativeEvent.contentOffset.x / pageWidth))
-          }}
-          pagingEnabled
-          renderItem={({ item: imageUrl }) => (
-            <Image
-              accessibilityLabel={t('properties.propertyImage', { title: property.title ?? '' })}
-              source={{ uri: imageUrl }}
-              style={[styles.cover, { width: cardWidth }]}
-            />
-          )}
-          scrollEnabled={imageUrls.length > 1}
-          showsHorizontalScrollIndicator={false}
-        />
+        {coverImageUrl ? (
+          <Image
+            accessibilityLabel={t('properties.propertyImage', { title: property.title ?? '' })}
+            source={{ uri: coverImageUrl }}
+            style={[styles.cover, { width: cardWidth }]}
+          />
+        ) : null}
 
         <Pressable
           accessibilityRole="button"
@@ -90,12 +75,6 @@ export default function AdvertisementCardView({ advertisement, width }: Advertis
         <Text style={[styles.category, { backgroundColor: categoryColor, color: colors.background }]}>
           {property.type?.friendlyName ?? t('properties.property')}
         </Text>
-
-        {imageUrls.length > 1 ? (
-          <View accessibilityLabel={t('properties.images', { count: imageUrls.length })} style={styles.pagination}>
-            {imageUrls.map((imageUrl, index) => <View key={`${imageUrl}-dot-${index}`} style={[styles.dot, index === activeImageIndex && styles.activeDot]} />)}
-          </View>
-        ) : null}
       </View>
 
       <Pressable
@@ -168,26 +147,6 @@ const styles = StyleSheet.create({
     left: 12,
     bottom: 12,
     width: 'auto',
-  },
-  pagination: {
-    alignItems: 'center',
-    bottom: spacing.sm,
-    flexDirection: 'row',
-    gap: 4,
-    justifyContent: 'center',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-  },
-  dot: {
-    backgroundColor: colors.primaryLight,
-    borderRadius: 4,
-    height: 6,
-    opacity: 0.9,
-    width: 6,
-  },
-  activeDot: {
-    backgroundColor: colors.white,
   },
   title: {
     fontSize: 16,

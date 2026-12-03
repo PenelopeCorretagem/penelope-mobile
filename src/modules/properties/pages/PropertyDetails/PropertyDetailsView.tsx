@@ -1,4 +1,5 @@
 import { ActivityIndicator, FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { router } from 'expo-router'
 import YoutubePlayer from 'react-native-youtube-iframe'
 import { Ionicons } from '@expo/vector-icons'
 import { useEffect, useState } from 'react'
@@ -58,6 +59,21 @@ export default function PropertyDetailsView() {
       <Section style={styles.state}>
         <Alert message={error ? t(error, { defaultValue: error }) : t('properties.details.notFound')} />
         {error === 'properties.details.loadError' ? <Button onPress={retry}>{t('common.retry')}</Button> : null}
+        <Ionicons name="home-outline" size={64} color={colors.mutedText} />
+        <Text style={styles.unavailableTitle}>Anúncio indisponível</Text>
+        <Text style={styles.unavailableText}>
+          {error?.includes('404') || error?.includes('não encontrado') || !advertisement
+            ? 'Este anúncio foi removido ou não existe mais.'
+            : error}
+        </Text>
+        <View style={styles.unavailableActions} gap={spacing.md}>
+          <Button variant="outline" onPress={retry}>
+            Tentar novamente
+          </Button>
+          <Button onPress={() => router.push('/imoveis')}>
+            Ver imóveis
+          </Button>
+        </View>
       </Section>
     )
   }
@@ -350,4 +366,7 @@ const styles = StyleSheet.create({
   qualityModalTitle: { color: colors.primary, fontSize: 18, fontWeight: '700' },
   qualityCloseButton: { padding: spacing.sm },
   qualityModalBody: { fontSize: 15, lineHeight: 22, marginTop: spacing.sm },
+  unavailableTitle: { color: colors.text, fontSize: 22, fontWeight: '700', marginTop: spacing.md, marginBottom: spacing.sm, textAlign: 'center' },
+  unavailableText: { color: colors.mutedText, fontSize: 15, lineHeight: 22, marginBottom: spacing.lg, textAlign: 'center', paddingHorizontal: spacing.lg },
+  unavailableActions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md, width: '100%', paddingHorizontal: spacing.lg },
 })

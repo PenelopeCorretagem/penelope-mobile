@@ -11,9 +11,11 @@ export const colors = {
   mutedText: '#777676',
   white: '#ffffff',
   error: '#a52525',
+  warning: '#8a4b08',
 }
 
 export const spacing = {
+  xs: 4,
   sm: 8,
   md: 16,
   lg: 24,
@@ -28,11 +30,6 @@ export const styles = StyleSheet.create({
   section: {
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.xl,
-  },
-  paddingHeader: {
-    paddingTop: spacing.md + 30,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
   },
   paddingTab: {
     paddingBottom: spacing.md + 10,
