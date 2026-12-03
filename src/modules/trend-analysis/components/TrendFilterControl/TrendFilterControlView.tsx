@@ -16,7 +16,9 @@ type TrendFilterControlProps = {
 export default function TrendFilterControlView({ filter, value, expanded, onToggle, onSelect }: TrendFilterControlProps) {
   const { t } = useTranslation()
   const label = t(filter.labelKey)
-  const translateOption = (option: string) => t(`trend.filters.${filter.key}.options.${option}`)
+  const translateOption = (option: string) => filter.key === 'neighborhood'
+    ? option
+    : t(`trend.filters.${filter.key}.options.${option}`)
   return (
     <View style={styles.filterControl}>
       <Pressable

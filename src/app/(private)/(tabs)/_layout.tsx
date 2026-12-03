@@ -4,6 +4,22 @@ import { StackActions } from 'expo-router/react-navigation'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, spacing, styles } from '@shared/styles/style'
 import { useTranslation } from 'react-i18next'
+import { APP_ROUTES } from '@constant/routes'
+
+function getActivePropertyId(route: any) {
+  let currentRoute = route
+  let propertyId: string | undefined
+
+  while (currentRoute) {
+    const id = currentRoute.params?.id
+    if (typeof id === 'string' && id.trim()) propertyId = id
+    if (typeof id === 'number' && Number.isInteger(id)) propertyId = String(id)
+    const nestedState = currentRoute.state
+    currentRoute = nestedState?.routes?.[nestedState.index]
+  }
+
+  return propertyId
+}
 
 function CustomTabBar({ state, descriptors, navigation }: any) {
   return (
@@ -45,7 +61,15 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
               }
 
               if (!isActive) {
-                navigation.navigate(route.name)
+                if (route.name === APP_ROUTES.trendAnalysis) {
+                  const activeTab = state.routes[state.index]
+                  const propertyId = activeTab?.name === APP_ROUTES.imoveis
+                    ? getActivePropertyId(activeTab)
+                    : undefined
+                  navigation.navigate(route.name, { propertyId: propertyId ?? '' })
+                } else {
+                  navigation.navigate(route.name)
+                }
               }
             }}
             style={[tabStyles.tabItem, isActive && tabStyles.tabItemActive]}

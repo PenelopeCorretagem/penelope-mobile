@@ -27,7 +27,7 @@ export type AdvertisementApiResponse = {
     area?: number | string
     numberOfRooms?: number
     type?: RawPropertyType
-    address?: { city?: string; region?: string; uf?: string; latitude?: number; longitude?: number }
+    address?: { neighborhood?: string | null; city?: string; region?: string; uf?: string; latitude?: number; longitude?: number }
     images?: Array<{ id?: number; url?: string; type?: RawImageType }>
     amenities?: Amenity[]
     amenitiesIds?: number[]

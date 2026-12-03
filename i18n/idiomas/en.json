@@ -161,19 +161,23 @@
     "warning": "AI predictive analyses are estimates based on the available sample and may be inaccurate. Use them as support for your analysis.",
     "title": "Market trends",
     "marketView": "MARKET VIEW",
-    "context": "Apartments in São Paulo · {{period}}",
-    "filters": "Analysis filters",
+    "context": "{{neighborhood}} · {{period}}",
+    "filterTitle": "Analysis filters",
     "note": "Filters will be applied to the chart and indicators simultaneously.",
     "ai": "AI analysis",
     "priceEvolution": "Price evolution per m²",
     "median": "Annual median of valid transactions",
     "chart": "Line chart showing price per square meter evolution",
     "legend": "Median price per m²",
+    "guides": {"title": "ITBI records by year", "subtitle": "Selected neighborhood · transaction year", "unavailable": "No data", "barLabel": "{{year}}: {{count}} records", "noData": "ITBI record counts are unavailable for this period.", "note": "Records accepted during import may include transactions other than sales and do not necessarily represent unique sales."},
     "chartNote": "Follow price direction for the selected period."
     ,"analysis": "In the sample for {{neighborhood}}, {{direction}} of {{variation}} was observed for {{area}} during {{period}}. This is an indicative estimate based on the filtered sample and supports market analysis; it is not a forecast and does not replace a complete analysis."
     ,"directions": {"up": "appreciation", "down": "decline"}
-    ,"indicators": {"marketReading": "Market reading", "up": "Appreciation {{value}}%", "down": "Decline {{value}}%", "comparison": "Comparison with the previous year in the filtered sample.", "medianPrice": "Median price per m²", "latestYear": "Latest available year"}
+    ,"indicators": {"marketReading": "Observed nominal change", "up": "+{{value}}%", "down": "-{{value}}%", "comparison": "Comparison with the previous year in the filtered sample.", "medianPrice": "Observed median per m²", "latestYear": "Latest available year", "noComparison": "No comparison", "noYearBase": "No comparison year for {{year}}.", "yearComparison": "{{year}} over {{comparisonYear}}; {{sampleCount}} transactions.", "observedArea": "ITBI {{year}}; registered built area."}
     ,"axis12k": "R$ 12k", "axis10k": "R$ 10k", "axis8k": "R$ 8k"
-    ,"filters": {"openOptions": "Tap to open options", "closeOptions": "Tap to close options", "optionsFor": "Options for {{label}}", "period": {"label": "Period", "options": {"jan-2022-aug-2026": "Jan/2022 - Aug/2026", "last-year": "Last year"}}, "neighborhood": {"label": "Neighborhood", "options": {"all": "All neighborhoods", "centro": "Centro", "jardim-america": "Jardim América"}}, "area": {"label": "Built area range", "options": {"all": "All areas", "up-to-100": "Up to 100 m²", "over-100": "Over 100 m²"}}}
+    ,"filters": {"openOptions": "Tap to open options", "closeOptions": "Tap to close options", "optionsFor": "Options for {{label}}", "period": {"label": "Period", "options": {"jan-2022-aug-2026": "Jan/2022 - Aug/2026", "last-year": "Last year", "all-history": "All history", "last-5-years": "Last 5 years"}}, "neighborhood": {"label": "Neighborhood", "options": {"all": "All neighborhoods", "centro": "Centro", "jardim-america": "Jardim América"}}, "area": {"label": "Built area range", "options": {"all": "All areas", "up-to-100": "Up to 100 m²", "over-100": "Over 100 m²"}}}
+    ,"paymentCutoff": "payments through {{period}}"
+    ,"neighborhoodFallback": "Neighborhood"
+    ,"forecast": {"title": "Experimental forecast", "signal": {"favorable": "Experimental favorable signal", "neutral": "Experimental neutral signal", "neutralDescription": "The forecast change is within the model's average error on historical tests, so it does not clearly point to an increase or decrease.", "unfavorable": "Experimental unfavorable signal", "unvalidated": "Not sufficiently validated"}, "change": "{{year}}: estimated nominal change of {{value}}%.", "median": "Estimated median of {{value}} per m², based on {{count}} transactions in {{year}}.", "modelError": "Model {{model}}. Backtest MAE: {{mae}} pp.", "unavailableMetric": "unavailable", "disclaimer": "Nominal estimate; does not guarantee appreciation or profit.", "explain": "Explain with Gemini", "explaining": "Generating explanation...", "explanationUnavailable": "Gemini explanation is currently unavailable.", "noForecast": "No forecast has been calculated for this neighborhood yet. The observed history remains available below.", "propertyNeighborhoodUnavailable": "We couldn't identify an ITBI-supported neighborhood for this property. Choose a neighborhood in the filter to view an available series.", "loading": "Loading market data...", "loadError": "Could not load this neighborhood's data.", "loadNeighborhoodsError": "Could not load trends. Please try again later.", "noNeighborhoods": "No neighborhoods with an ITBI series are available yet.", "insufficientHistory": "Not enough history to draw a chart for this selection.", "filterNote": "The period changes observed history; the forecast uses the latest available year."}
   }
 }

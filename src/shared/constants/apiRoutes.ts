@@ -15,6 +15,15 @@ export const API_ROUTES = {
   propertySearch: {
     interpret: '/v1/property-search/interpret',
   },
+  marketTrends: {
+    neighborhoods: '/v1/market-trends/neighborhoods',
+    seriesByNeighborhood: (key: string) =>
+      `/v1/market-trends/neighborhoods/${encodeURIComponent(key)}`,
+    forecastByNeighborhood: (key: string) =>
+      `/v1/market-trends/neighborhoods/${encodeURIComponent(key)}/forecast`,
+    forecastExplanationByNeighborhood: (key: string) =>
+      `/v1/market-trends/neighborhoods/${encodeURIComponent(key)}/forecast/explanation`,
+  },
   users: {
     me: '/v1/users/me',
     favorites: '/v1/users/me/favorites',
