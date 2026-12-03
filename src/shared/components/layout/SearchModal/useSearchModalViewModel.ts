@@ -3,6 +3,7 @@ import { Platform, TextInput } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import Constants from 'expo-constants'
+import { requireOptionalNativeModule } from 'expo'
 import { PROPERTY_TYPES } from '@constant/propertyTypes'
 import { APP_ROUTES, isAppRouteActive } from '@shared/constants/routes'
 import {
@@ -37,7 +38,8 @@ let speechRecognitionModule: SpeechRecognitionModule | null = null
 
 const getSpeechRecognitionModule = () => {
   if (speechRecognitionModule) return speechRecognitionModule
-  if (Platform.OS === 'web' || Constants.appOwnership === 'expo') return null
+  if (Platform.OS === 'web' || Constants.expoGoConfig) return null
+  if (!requireOptionalNativeModule('ExpoSpeechRecognition')) return null
 
   try {
     speechRecognitionModule = require('expo-speech-recognition').ExpoSpeechRecognitionModule as SpeechRecognitionModule

@@ -2,11 +2,13 @@ import { Ionicons } from '@expo/vector-icons'
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { useScrollToTop } from 'expo-router'
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import Alert from '@shared/components/feedback/Alert'
 import { colors, spacing, styles as sharedStyles } from '@shared/styles/style'
 import { useNotificationsViewModel } from './useNotificationsViewModel'
 
 export default function NotificationsView() {
+  const { t } = useTranslation()
   const scrollRef = useRef<ScrollView>(null)
   useScrollToTop(scrollRef)
 
@@ -16,7 +18,7 @@ export default function NotificationsView() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>Carregando preferências...</Text>
+        <Text style={styles.loadingText}>{t('settings.notificationSettings.loading')}</Text>
       </View>
     )
   }
@@ -29,27 +31,27 @@ export default function NotificationsView() {
             <Ionicons name="alert-circle-outline" size={24} color={colors.warning} />
           </View>
           <View style={styles.warningTextContainer}>
-            <Text style={styles.warningTitle}>Notificações desativadas no sistema</Text>
+            <Text style={styles.warningTitle}>{t('settings.notificationSettings.permissionWarningTitle')}</Text>
             <Text style={styles.warningText}>
-              Para receber alertas de novos imóveis e sugestões, ative as notificações nas configurações do aparelho.
+              {t('settings.notificationSettings.permissionWarningDescription')}
             </Text>
           </View>
           <Pressable onPress={openSystemSettings} style={styles.warningButton}>
-            <Text style={styles.warningButtonText}>Abrir configurações</Text>
+            <Text style={styles.warningButtonText}>{t('settings.notificationSettings.openSettings')}</Text>
           </Pressable>
         </View>
       )}
 
       {error ? (
         <View style={styles.errorAlert}>
-          <Alert message={error} />
+          <Alert message={t(error, { defaultValue: error })} />
         </View>
       ) : null}
 
-      <SettingsSection title="Preferências de notificação">
+      <SettingsSection title={t('settings.notificationSettings.preferencesTitle')}>
         <NotificationToggle
-          title="Receber notificações push"
-          description="Ative para receber alertas no dispositivo"
+          title={t('settings.notificationSettings.pushTitle')}
+          description={t('settings.notificationSettings.pushDescription')}
           icon="notifications-outline"
           value={preferences?.pushEnabled ?? true}
           onValueChange={(value) => updatePreference('pushEnabled', value)}
@@ -57,8 +59,8 @@ export default function NotificationsView() {
         />
 
         <NotificationToggle
-          title="Novos imóveis favoritos"
-          description="Avisar quando houver imóveis novos nas suas cidades favoritas"
+          title={t('settings.notificationSettings.newPropertiesTitle')}
+          description={t('settings.notificationSettings.newPropertiesDescription')}
           icon="home-outline"
           value={preferences?.newPropertiesEnabled ?? true}
           onValueChange={(value) => updatePreference('newPropertiesEnabled', value)}
@@ -66,33 +68,13 @@ export default function NotificationsView() {
         />
 
         <NotificationToggle
-          title="Sugestões personalizadas"
-          description="Receber recomendações baseadas no seu perfil"
+          title={t('settings.notificationSettings.suggestionsTitle')}
+          description={t('settings.notificationSettings.suggestionsDescription')}
           icon="sparkles-outline"
           value={preferences?.suggestionsEnabled ?? true}
           onValueChange={(value) => updatePreference('suggestionsEnabled', value)}
           disabled={!systemPermissionGranted || !(preferences?.pushEnabled ?? true)}
         />
-      </SettingsSection>
-
-      <SettingsSection title="Sobre">
-        <View style={styles.infoItem}>
-          <View style={styles.infoIcon}>
-            <Ionicons name="information-circle-outline" size={22} color={colors.primary} />
-          </View>
-          <View style={styles.infoTextContainer}>
-            <Text style={styles.infoTitle}>Como funcionam as notificações</Text>
-            <Text style={styles.infoDescription}>
-              • Novos imóveis: verifica a cada 30 min, máx. 2 por dia nas suas cidades favoritas
-            </Text>
-            <Text style={styles.infoDescription}>
-              • Sugestões: diariamente às 10h, a cada 3 dias se você tiver favoritos
-            </Text>
-            <Text style={styles.infoDescription}>
-              • Boas-vindas: enviada apenas uma vez no cadastro
-            </Text>
-          </View>
-        </View>
       </SettingsSection>
     </ScrollView>
   )

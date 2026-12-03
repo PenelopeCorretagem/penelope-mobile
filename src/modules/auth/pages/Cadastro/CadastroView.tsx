@@ -86,6 +86,7 @@ export function CadastroView() {
       step={step}
       totalSteps={2}
       statusMessage={successMessage ? t(successMessage, { defaultValue: successMessage }) : isSubmitting ? t('auth.signingUp') : error ? t(error, { defaultValue: error }) : undefined}
+      statusTitle={t('auth.registrationStatusTitle')}
       statusVariant={successMessage ? "success" : error ? "error" : "info"}
       statusLoading={isSubmitting && !successMessage && !error}
       secondaryPrompt={t('auth.alreadyAccount')}

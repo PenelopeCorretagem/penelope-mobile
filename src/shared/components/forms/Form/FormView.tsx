@@ -40,6 +40,7 @@ type FormProps = {
   secondaryActionLabel?: string
   secondaryActionHref?: string
   statusMessage?: string
+  statusTitle?: string
   statusVariant?: AlertVariant
   statusLoading?: boolean
 }
@@ -61,6 +62,7 @@ export default function FormView({
   secondaryActionLabel,
   secondaryActionHref,
   statusMessage,
+  statusTitle,
   statusVariant,
   statusLoading = false,
 }: FormProps) {
@@ -141,7 +143,7 @@ export default function FormView({
 
       {statusMessage ? (
         <View style={styles.statusContainer}>
-          <Alert message={statusMessage} presentation="modal" variant={statusVariant} loading={statusLoading} />
+          <Alert message={statusMessage} title={statusTitle} presentation="modal" variant={statusVariant} loading={statusLoading} />
         </View>
       ) : null}
       {helperLabel && helperActionLabel ? <LinkRow label={helperLabel} actionLabel={helperActionLabel} href={helperHref} /> : null}

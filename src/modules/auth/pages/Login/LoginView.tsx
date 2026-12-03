@@ -45,6 +45,7 @@ export function LoginView() {
       isSubmitting={isSubmitting}
       onSubmit={handleSubmit}
       statusMessage={successMessage ? t(successMessage, { defaultValue: successMessage }) : isSubmitting ? t('auth.loggingIn') : error ? t(error, { defaultValue: error }) : undefined}
+      statusTitle={t('auth.loginStatusTitle')}
       statusVariant={successMessage ? "success" : error ? "error" : "info"}
       statusLoading={isSubmitting && !successMessage && !error}
       helperLabel={t('auth.forgotPassword')}

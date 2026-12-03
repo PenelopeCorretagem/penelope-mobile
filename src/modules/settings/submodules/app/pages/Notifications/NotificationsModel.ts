@@ -47,7 +47,7 @@ export async function createNotificationsViewModel(): Promise<NotificationsViewM
       await checkSystemPermission()
     } catch (err) {
       console.error('Falha ao carregar preferências de notificação', err)
-      error = 'Não foi possível carregar as preferências.'
+      error = 'settings.notificationSettings.errors.load'
     } finally {
       isLoading = false
       notify()
@@ -80,7 +80,7 @@ export async function createNotificationsViewModel(): Promise<NotificationsViewM
     } catch (err) {
       console.error('Falha ao atualizar preferência', err)
       preferences = { ...preferences, [key]: previousValue }
-      error = 'Não foi possível atualizar. Tente novamente.'
+      error = 'settings.notificationSettings.errors.update'
       notify()
     }
   }
