@@ -66,6 +66,8 @@
     "notifications": "Notificações",
     "notificationsDescription": "Gerencie alertas de novos imóveis e sugestões.",
     "notificationSettings": {
+      "title": "Notificações",
+      "description": "Escolha quais notificações você deseja receber.",
       "loading": "Carregando preferências...",
       "permissionWarningTitle": "Notificações desativadas no sistema",
       "permissionWarningDescription": "Para receber alertas de novos imóveis e sugestões, ative as notificações nas configurações do aparelho.",

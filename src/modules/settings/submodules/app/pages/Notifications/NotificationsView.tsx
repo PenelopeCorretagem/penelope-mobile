@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 import { useScrollToTop } from 'expo-router'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import Alert from '@shared/components/feedback/Alert'
+import Section from '@shared/components/layout/Section'
+import Heading from '@shared/components/ui/Heading'
+import Text from '@shared/components/ui/Text'
 import { colors, spacing, styles as sharedStyles } from '@shared/styles/style'
 import { useNotificationsViewModel } from './useNotificationsViewModel'
 
@@ -23,69 +26,74 @@ export default function NotificationsView() {
     )
   }
 
+  const pushEnabled = preferences?.pushEnabled ?? true
+
   return (
-    <ScrollView ref={scrollRef} style={sharedStyles.screen} contentContainerStyle={styles.content}>
-      {!systemPermissionGranted && (
-        <View style={styles.permissionWarning}>
-          <View style={styles.warningIcon}>
-            <Ionicons name="alert-circle-outline" size={24} color={colors.warning} />
+    <ScrollView ref={scrollRef} style={sharedStyles.screen} keyboardShouldPersistTaps="handled">
+      <Section>
+        {/* Cabeçalho */}
+        <Heading level={1} style={styles.heading}>
+          {t('settings.notificationSettings.title')}
+        </Heading>
+
+        {/* Texto Descritivo */}
+        <Text style={styles.intro}>{t('settings.notificationSettings.description')}</Text>
+
+        {!systemPermissionGranted && (
+          <View style={styles.permissionWarning}>
+            <View style={styles.warningIcon}>
+              <Ionicons name="alert-circle-outline" size={24} color={colors.warning} />
+            </View>
+            <View style={styles.warningTextContainer}>
+              <Text style={styles.warningTitle}>{t('settings.notificationSettings.permissionWarningTitle')}</Text>
+              <Text style={styles.warningText}>
+                {t('settings.notificationSettings.permissionWarningDescription')}
+              </Text>
+            </View>
+            <Pressable onPress={openSystemSettings} style={styles.warningButton}>
+              <Text style={styles.warningButtonText}>{t('settings.notificationSettings.openSettings')}</Text>
+            </Pressable>
           </View>
-          <View style={styles.warningTextContainer}>
-            <Text style={styles.warningTitle}>{t('settings.notificationSettings.permissionWarningTitle')}</Text>
-            <Text style={styles.warningText}>
-              {t('settings.notificationSettings.permissionWarningDescription')}
-            </Text>
+        )}
+
+        {error ? (
+          <View style={styles.errorAlert}>
+            <Alert message={t(error, { defaultValue: error })} />
           </View>
-          <Pressable onPress={openSystemSettings} style={styles.warningButton}>
-            <Text style={styles.warningButtonText}>{t('settings.notificationSettings.openSettings')}</Text>
-          </Pressable>
+        ) : null}
+
+        {/* Preferências */}
+        <View style={styles.list}>
+          <NotificationToggle
+            title={t('settings.notificationSettings.pushTitle')}
+            description={t('settings.notificationSettings.pushDescription')}
+            icon="notifications-outline"
+            value={pushEnabled}
+            onValueChange={(value) => updatePreference('pushEnabled', value)}
+            disabled={!systemPermissionGranted}
+          />
+
+          <NotificationToggle
+            title={t('settings.notificationSettings.newPropertiesTitle')}
+            description={t('settings.notificationSettings.newPropertiesDescription')}
+            icon="home-outline"
+            value={preferences?.newPropertiesEnabled ?? true}
+            onValueChange={(value) => updatePreference('newPropertiesEnabled', value)}
+            disabled={!systemPermissionGranted || !pushEnabled}
+          />
+
+          <NotificationToggle
+            title={t('settings.notificationSettings.suggestionsTitle')}
+            description={t('settings.notificationSettings.suggestionsDescription')}
+            icon="sparkles-outline"
+            value={preferences?.suggestionsEnabled ?? true}
+            onValueChange={(value) => updatePreference('suggestionsEnabled', value)}
+            disabled={!systemPermissionGranted || !pushEnabled}
+            isLast
+          />
         </View>
-      )}
-
-      {error ? (
-        <View style={styles.errorAlert}>
-          <Alert message={t(error, { defaultValue: error })} />
-        </View>
-      ) : null}
-
-      <SettingsSection title={t('settings.notificationSettings.preferencesTitle')}>
-        <NotificationToggle
-          title={t('settings.notificationSettings.pushTitle')}
-          description={t('settings.notificationSettings.pushDescription')}
-          icon="notifications-outline"
-          value={preferences?.pushEnabled ?? true}
-          onValueChange={(value) => updatePreference('pushEnabled', value)}
-          disabled={!systemPermissionGranted}
-        />
-
-        <NotificationToggle
-          title={t('settings.notificationSettings.newPropertiesTitle')}
-          description={t('settings.notificationSettings.newPropertiesDescription')}
-          icon="home-outline"
-          value={preferences?.newPropertiesEnabled ?? true}
-          onValueChange={(value) => updatePreference('newPropertiesEnabled', value)}
-          disabled={!systemPermissionGranted || !(preferences?.pushEnabled ?? true)}
-        />
-
-        <NotificationToggle
-          title={t('settings.notificationSettings.suggestionsTitle')}
-          description={t('settings.notificationSettings.suggestionsDescription')}
-          icon="sparkles-outline"
-          value={preferences?.suggestionsEnabled ?? true}
-          onValueChange={(value) => updatePreference('suggestionsEnabled', value)}
-          disabled={!systemPermissionGranted || !(preferences?.pushEnabled ?? true)}
-        />
-      </SettingsSection>
+      </Section>
     </ScrollView>
-  )
-}
-
-function SettingsSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={styles.list}>{children}</View>
-    </View>
   )
 }
 
@@ -96,6 +104,7 @@ function NotificationToggle({
   value,
   onValueChange,
   disabled,
+  isLast,
 }: {
   title: string
   description: string
@@ -103,21 +112,19 @@ function NotificationToggle({
   value: boolean
   onValueChange: (value: boolean) => void
   disabled?: boolean
+  isLast?: boolean
 }) {
   return (
     <Pressable
       onPress={() => !disabled && onValueChange(!value)}
-      style={[
-        styles.toggleWrapper,
-        disabled && styles.toggleWrapperDisabled,
-      ]}
+      style={[styles.toggleWrapper, isLast && styles.toggleWrapperLast, disabled && styles.toggleWrapperDisabled]}
     >
       <View style={styles.iconBox}>
         <Ionicons name={icon} size={22} color={disabled ? colors.mutedText : colors.primary} />
       </View>
       <View style={styles.textBox}>
         <Text style={[styles.title, disabled && styles.titleDisabled]}>{title}</Text>
-        <Text style={[styles.description, disabled && styles.descriptionDisabled]}>{description}</Text>
+        <Text style={styles.description}>{description}</Text>
       </View>
       <Switch
         value={value}
@@ -131,10 +138,6 @@ function NotificationToggle({
 }
 
 const styles = StyleSheet.create({
-  content: {
-    paddingBottom: spacing.xl,
-    paddingHorizontal: spacing.lg,
-  },
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
@@ -142,7 +145,24 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: colors.mutedText,
-    fontSize: 16,
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  // Mesmo padrão do cabeçalho de Contatos
+  heading: {
+    textAlign: 'center',
+    color: colors.primary,
+    marginBottom: spacing.xl,
+    fontSize: 28,
+    fontWeight: '700',
+  },
+  // Mesmo padrão do texto descritivo de Contatos
+  intro: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: colors.text,
+    marginBottom: spacing.lg,
+    textAlign: 'center',
   },
   permissionWarning: {
     backgroundColor: '#fff8f0',
@@ -162,14 +182,14 @@ const styles = StyleSheet.create({
   },
   warningTitle: {
     color: colors.warning,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     marginBottom: 2,
   },
   warningText: {
     color: colors.text,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 22,
   },
   warningButton: {
     alignItems: 'center',
@@ -180,26 +200,17 @@ const styles = StyleSheet.create({
   },
   warningButtonText: {
     color: colors.warning,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
   errorAlert: {
     marginBottom: spacing.lg,
   },
-  section: {
-    marginBottom: spacing.xl,
-  },
-  sectionTitle: {
-    color: colors.secondary,
-    fontSize: 14,
-    fontWeight: '700',
-    marginBottom: spacing.sm,
-    textTransform: 'uppercase',
-  },
   list: {
     backgroundColor: colors.white,
     borderRadius: 12,
+    marginBottom: spacing.xl,
   },
   toggleWrapper: {
     alignItems: 'center',
@@ -208,6 +219,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: spacing.md,
     width: '100%',
+  },
+  toggleWrapperLast: {
+    borderBottomWidth: 0,
   },
   toggleWrapperDisabled: {
     opacity: 0.6,
@@ -227,7 +241,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
   },
   titleDisabled: {
@@ -235,33 +249,8 @@ const styles = StyleSheet.create({
   },
   description: {
     color: colors.mutedText,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  descriptionDisabled: {
-    color: colors.mutedText,
-  },
-  infoItem: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.md,
-  },
-  infoIcon: {
-    marginTop: 2,
-  },
-  infoTextContainer: {
-    flex: 1,
-  },
-  infoTitle: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: spacing.sm,
-  },
-  infoDescription: {
-    color: colors.mutedText,
     fontSize: 13,
     lineHeight: 18,
-    marginBottom: 4,
+    marginTop: 2,
   },
 })

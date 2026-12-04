@@ -66,6 +66,8 @@
     "notifications": "Notifications",
     "notificationsDescription": "Manage alerts for new properties and suggestions.",
     "notificationSettings": {
+      "title": "Notificações",
+      "description": "Escolha quais notificações você deseja receber no seu dispositivo.",
       "loading": "Loading notification preferences...",
       "permissionWarningTitle": "Notifications are disabled in system settings",
       "permissionWarningDescription": "To receive alerts about new properties and suggestions, enable notifications in your device settings.",
