@@ -13,13 +13,11 @@ export const badgeIcons: Record<BadgeType, BadgeIcon> = {
   SAFETY_OCCURRENCES: 'shield',
 }
 
-export const formatBadgeScore = (badge: PropertyBadge) =>
-  badge.status === 'CALCULATED' && badge.score !== null
-    ? `${Math.min(10, Math.ceil(badge.score))}/10`
-    : null
+export const isBadgeAvailable = (badge: PropertyBadge): badge is PropertyBadge & { score: number } =>
+  badge.status === 'CALCULATED' && badge.score !== null && badge.score >= 6
 
-export const isBadgeAvailable = (badge: PropertyBadge) =>
-  badge.status === 'CALCULATED' && badge.score !== null
+export const formatBadgeScore = (badge: PropertyBadge) =>
+  isBadgeAvailable(badge) ? `${Math.min(10, Math.ceil(badge.score))}/10` : null
 
 export const getRouteId = (value: string | string[] | undefined) => {
   const routeValue = Array.isArray(value) ? value[0] : value
