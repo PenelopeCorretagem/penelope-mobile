@@ -28,6 +28,7 @@ export type GuidePoint = {
 }
 
 export type TrendPeriod = 'all-history' | 'last-5-years'
+const GUIDE_CHART_START_YEAR = 2018
 
 export function filterTrendYears(years: NeighborhoodYear[], period: TrendPeriod): NeighborhoodYear[] {
   const availableYears = years.filter((year) => year.medianPriceSqm !== null)
@@ -48,7 +49,8 @@ export function deriveGuidePoints(years: NeighborhoodYear[], period: TrendPeriod
   if (years.length === 0) return []
   const lastYear = Math.max(...years.map((year) => year.year))
   return years
-    .filter((year) => period === 'all-history' || year.year >= lastYear - 4)
+    .filter((year) => year.year >= GUIDE_CHART_START_YEAR
+      && (period === 'all-history' || year.year >= lastYear - 4))
     .map((year) => ({ year: year.year, count: year.guideCount ?? null }))
 }
 

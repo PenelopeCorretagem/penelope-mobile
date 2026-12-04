@@ -9,6 +9,8 @@ import { formatCurrency, formatCurrencyAxis } from './TrendAnalysisModel'
 import { useTrendAnalysisViewModel } from './useTrendAnalysisViewModel'
 import { useTranslation } from 'react-i18next'
 
+const GUIDE_COLUMN_WIDTH = 62
+
 export default function TrendAnalysisView() {
   const [filtersExpanded, setFiltersExpanded] = useState(false)
   const { t, i18n } = useTranslation()
@@ -26,15 +28,22 @@ export default function TrendAnalysisView() {
     error,
     explanationLoading,
     filters: filterValues,
+    draftFilters: draftFilterValues,
     filterDefinitions,
     expandedFilter,
+    beginFilterEdit,
     clearFilters,
     toggleFilter,
     selectFilter,
+    applyFilters,
     requestExplanation,
   } = useTrendAnalysisViewModel()
 
   const chartWidth = Math.max(width - spacing.lg * 2 - spacing.md * 2, 260)
+  const guideChartWidth = Math.max(
+    chartWidth,
+    guidePoints.length * GUIDE_COLUMN_WIDTH + Math.max(0, guidePoints.length - 1) * spacing.sm,
+  )
   const plotWidth = chartWidth - 34
   const plotHeight = 112
   const maxValue = points.length > 0 ? Math.max(...points.map((point) => point.value)) : 0
@@ -70,7 +79,10 @@ export default function TrendAnalysisView() {
             accessibilityLabel={filtersExpanded ? t('search.closeFilters') : t('search.openFilters')}
             accessibilityRole="button"
             accessibilityState={{ expanded: filtersExpanded }}
-            onPress={() => setFiltersExpanded((current) => !current)}
+            onPress={() => {
+              if (!filtersExpanded) beginFilterEdit()
+              setFiltersExpanded((current) => !current)
+            }}
             style={styles.filterButton}
           >
             <Ionicons name="funnel-outline" size={18} color={colors.primary} />
@@ -110,12 +122,23 @@ export default function TrendAnalysisView() {
                 key={filter.key}
                 expanded={expandedFilter === filter.key}
                 filter={filter}
-                value={filterValues[filter.key]}
+                value={draftFilterValues[filter.key]}
                 onSelect={selectFilter}
                 onToggle={toggleFilter}
               />
             ))}
             <Text style={styles.filterNote}>{t('trend.forecast.filterNote')}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                applyFilters()
+                setFiltersExpanded(false)
+              }}
+              style={styles.applyFiltersButton}
+            >
+              <Ionicons name="checkmark" size={17} color={colors.white} />
+              <Text style={styles.applyFiltersText}>{t('common.applyFilters')}</Text>
+            </Pressable>
           </View>
         )}
         <View style={styles.indicators}>
@@ -260,7 +283,11 @@ export default function TrendAnalysisView() {
           {loading ? (
             <Text style={styles.chartNote}>{t('trend.forecast.loading')}</Text>
           ) : !error && hasGuideCounts ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.guideChart}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator
+              contentContainerStyle={[styles.guideChart, { width: guideChartWidth }]}
+            >
               {guidePoints.map((point) => {
                 const countLabel = point.count === null
                   ? t('trend.guides.unavailable')
@@ -297,15 +324,15 @@ export default function TrendAnalysisView() {
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   guideHeading: { flex: 1, minWidth: 0 },
-  guideChart: { flexDirection: 'row', gap: spacing.sm, paddingTop: spacing.md, paddingBottom: spacing.sm },
-  guideColumn: { alignItems: 'center', width: 62 },
+  guideChart: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: spacing.md, paddingBottom: spacing.sm },
+  guideColumn: { alignItems: 'center', width: GUIDE_COLUMN_WIDTH },
   guideValue: { color: colors.text, fontSize: 11, fontWeight: '600', minHeight: 18, textAlign: 'center' },
   guideTrack: { alignItems: 'center', borderBottomColor: '#dfe5ee', borderBottomWidth: 1, height: 121, justifyContent: 'flex-end', width: '100%' },
   guideBar: { backgroundColor: colors.primary, borderTopLeftRadius: 4, borderTopRightRadius: 4, width: 28 },
   guideYear: { color: colors.secondaryLight, fontSize: 11, marginTop: 4, textAlign: 'center' },
   guideNote: { color: colors.secondaryLight, fontSize: 11, lineHeight: 16, marginTop: spacing.sm },
   marketSection: { gap: spacing.md, position: 'relative' }, pageHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }, contextHeader: { alignItems: 'center', backgroundColor: colors.white, borderRadius: 16, flexDirection: 'row', justifyContent: 'space-between', padding: spacing.md }, contextCopy: { flex: 1, gap: 3 }, eyebrow: { color: colors.primary, fontSize: 10, fontWeight: '700', letterSpacing: 0.8 }, pageTitle: { color: colors.text, fontSize: 21, fontWeight: '700' }, contextText: { color: colors.secondaryLight, fontSize: 12 }, filterButton: { alignItems: 'center', backgroundColor: '#fff0f8', borderRadius: 8, height: 36, justifyContent: 'center', width: 36 },
-  filtersOverlay: { backgroundColor: colors.white, borderColor: '#dfe5ee', borderRadius: 16, borderWidth: 1, elevation: 10, left: 0, padding: spacing.md, position: 'absolute', right: 0, shadowColor: '#1e293b', shadowOffset: { height: 5, width: 0 }, shadowOpacity: 0.16, shadowRadius: 10, top: 52, zIndex: 10 }, filtersHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  filtersOverlay: { backgroundColor: colors.white, borderColor: '#dfe5ee', borderRadius: 16, borderWidth: 1, elevation: 10, left: 0, padding: spacing.md, position: 'absolute', right: 0, shadowColor: '#1e293b', shadowOffset: { height: 5, width: 0 }, shadowOpacity: 0.16, shadowRadius: 10, top: 52, zIndex: 10 }, filtersHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }, applyFiltersButton: { alignItems: 'center', alignSelf: 'stretch', backgroundColor: colors.primary, borderRadius: 8, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', marginTop: spacing.sm, minHeight: 40, paddingHorizontal: spacing.md }, applyFiltersText: { color: colors.white, fontSize: 13, fontWeight: '700' },
   sectionHeading: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm }, sectionTitle: { color: colors.text, fontSize: 15, fontWeight: '700', textAlign: 'left' }, clearText: { color: colors.primary, fontSize: 12, fontWeight: '700' }, divider: { backgroundColor: '#edf0f5', height: 1, marginVertical: spacing.sm }, filterNote: { color: '#8a98ab', fontSize: 11, lineHeight: 16, marginTop: spacing.sm, textAlign: 'center' },
   indicators: { flexDirection: 'row', gap: spacing.sm }, indicatorCard: { backgroundColor: colors.white, borderColor: '#e7e1e5', borderRadius: 16, borderWidth: 1, elevation: 1, flex: 1, minHeight: 132, minWidth: 0, padding: spacing.md, shadowColor: '#2f2430', shadowOffset: { height: 2, width: 0 }, shadowOpacity: 0.06, shadowRadius: 5 }, readingCard: { backgroundColor: '#fff7fb', borderColor: '#edc8de' }, indicatorHeader: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minHeight: 28 }, iconBadge: { alignItems: 'center', backgroundColor: '#fff0f8', borderRadius: 8, flexShrink: 0, height: 28, justifyContent: 'center', width: 28 }, greenIcon: { backgroundColor: '#e6faf2' }, indicatorTitle: { color: colors.secondaryLight, flex: 1, flexShrink: 1, fontSize: 11, fontWeight: '600', lineHeight: 15, textAlign: 'left' }, indicatorValue: { color: colors.primary, fontSize: 18, fontWeight: '700', lineHeight: 23, marginTop: spacing.sm, minHeight: 23, textAlign: 'left' }, greenValue: { color: '#009b68' }, indicatorCaption: { color: '#8a98ab', flex: 1, fontSize: 10, lineHeight: 15, marginTop: spacing.sm, textAlign: 'left' },
   chartCard: { backgroundColor: colors.white, borderRadius: 16, padding: spacing.md }, chartHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }, chartSubtitle: { color: colors.mutedText, fontSize: 12, marginTop: 3, textAlign: 'left' }, chartIcon: { alignItems: 'center', backgroundColor: '#fff0f8', borderRadius: 8, height: 30, justifyContent: 'center', width: 30 }, chart: { marginTop: spacing.md, position: 'relative' }, gridLine: { backgroundColor: '#e7ebf1', height: 1, left: 34, position: 'absolute', right: 0 }, yLabels: { justifyContent: 'space-between', left: 0, position: 'absolute', top: 12, width: 32 }, axisLabel: { color: '#9aa6b8', fontSize: 9 }, lastAxisLabel: { color: colors.primary, fontWeight: '700' }, plot: { left: 34, overflow: 'hidden', position: 'absolute', top: 14 }, areaFill: { backgroundColor: '#f6ddec', bottom: 0, left: 0, opacity: 0.72, position: 'absolute', right: 0, top: 42 }, lineSegment: { backgroundColor: colors.primary, height: 3, position: 'absolute', transformOrigin: 'left center' }, point: { backgroundColor: colors.white, borderColor: colors.primary, borderRadius: 6, borderWidth: 3, height: 8, position: 'absolute', width: 8 }, xLabels: { bottom: 0, flexDirection: 'row', justifyContent: 'space-between', left: 34, position: 'absolute' }, legend: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', marginTop: spacing.sm }, legendDot: { backgroundColor: colors.primary, borderRadius: 5, height: 10, width: 10 }, legendText: { color: colors.secondaryLight, fontSize: 11, fontWeight: '600' }, chartNote: { color: '#9aa6b8', fontSize: 10, marginTop: spacing.md, textAlign: 'center' }, analysisCard: { backgroundColor: '#fff7fb', borderColor: '#edc8de', borderRadius: 16, borderWidth: 1, elevation: 1, gap: spacing.sm, padding: spacing.md, shadowColor: '#2f2430', shadowOffset: { height: 2, width: 0 }, shadowOpacity: 0.06, shadowRadius: 5 }, analysisHeading: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm }, analysisTitle: { color: colors.primary, fontSize: 15, fontWeight: '700' }, analysisText: { color: colors.secondaryLight, fontSize: 12, lineHeight: 18 },
