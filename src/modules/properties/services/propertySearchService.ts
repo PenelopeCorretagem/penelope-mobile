@@ -1,6 +1,6 @@
 import { API_ROUTES } from '@constant/apiRoutes'
 import type { PropertyTypeFilter, SortOrder } from '@properties/pages/Properties/PropertiesModel'
-import { apiRequest } from '@shared/infrastructure/apiClient'
+import { authenticatedApiRequest } from '@shared/infrastructure/apiClient'
 
 export type PropertySearchInterpretationRequest = {
   transcript: string
@@ -20,7 +20,7 @@ export type PropertySearchInterpretation = {
 }
 
 export function interpretPropertySearch(request: PropertySearchInterpretationRequest) {
-  return apiRequest<PropertySearchInterpretation>(API_ROUTES.propertySearch.interpret, {
+  return authenticatedApiRequest<PropertySearchInterpretation>(API_ROUTES.propertySearch.interpret, {
     method: 'POST',
     body: request,
   })

@@ -15,6 +15,8 @@
   "auth": {
     "email": "E-mail",
     "password": "Senha",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
     "loginTitle": "Acessar Conta",
     "loginSubtitle": "Utilize seu e-mail e senha para entrar.",
     "login": "Entrar",
@@ -64,6 +66,8 @@
     "notifications": "Notificações",
     "notificationsDescription": "Gerencie alertas de novos imóveis e sugestões.",
     "notificationSettings": {
+      "title": "Notificações",
+      "description": "Escolha quais notificações você deseja receber.",
       "loading": "Carregando preferências...",
       "permissionWarningTitle": "Notificações desativadas no sistema",
       "permissionWarningDescription": "Para receber alertas de novos imóveis e sugestões, ative as notificações nas configurações do aparelho.",
@@ -146,7 +150,7 @@
     "interpretingShort": "Interpretando...",
     "sortOptions": {"distance": "Mais próximos", "asc": "A a Z", "desc": "Z a A"},
     "typeOptions": {"LANCAMENTO": "Lançamentos", "DISPONIVEL": "Disponíveis", "EM_OBRAS": "Em Obras"},
-    "errors": {"speechRecognition": "Não foi possível reconhecer sua fala.", "maxLength": "A busca pode ter no máximo 500 caracteres.", "aiInterpretation": "Não foi possível interpretar sua busca com IA.", "voiceUnavailable": "Pesquisa por voz indisponível neste ambiente. Use um development build do aplicativo.", "microphonePermission": "Permissão de microfone negada. Habilite o acesso para usar a pesquisa por voz.", "voiceStart": "Não foi possível iniciar a pesquisa por voz."},
+    "errors": {"speechRecognition": "Não foi possível reconhecer sua fala.", "maxLength": "A busca pode ter no máximo 500 caracteres.", "aiInterpretation": "Não foi possível interpretar sua busca com IA.", "authenticationRequired": "Entre na sua conta para usar a pesquisa com IA.", "aiUnavailable": "A pesquisa com IA está temporariamente indisponível por alta demanda. Tente novamente em alguns instantes.", "voiceUnavailable": "Pesquisa por voz indisponível neste ambiente. Use um development build do aplicativo.", "microphonePermission": "Permissão de microfone negada. Habilite o acesso para usar a pesquisa por voz.", "voiceStart": "Não foi possível iniciar a pesquisa por voz."},
     "history": {"minBedrooms": "{{count}}+ dormitórios", "maxPrice": "Até {{price}}", "filtered": "Pesquisa com filtros"}
   },
   "properties": {

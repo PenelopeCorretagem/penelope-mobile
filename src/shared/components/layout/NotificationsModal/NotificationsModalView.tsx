@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import Alert from '@shared/components/feedback/Alert'
 import { colors, spacing } from '@shared/styles/style'
 import { getNotificationPreview } from './NotificationsModalModel'
@@ -21,122 +22,126 @@ export default function NotificationsModalView(props: NotificationsModalViewProp
   return (
     <>
       <Modal animationType="slide" onRequestClose={viewModel.handleClose} transparent={false} visible={props.visible}>
-        <View style={styles.container}>
-          <View style={styles.header}>
-            <Pressable accessibilityLabel={t('notifications.close')} accessibilityRole="button" onPress={viewModel.handleClose} style={styles.iconButton}>
-              <Ionicons name="arrow-back" size={24} color={colors.secondary} />
-            </Pressable>
-            <Text style={styles.title}>{t('notifications.title')}</Text>
-            <View style={styles.headerSpacer} />
-            {viewModel.hasUnread && viewModel.notifications.length > 0 ? (
-              <Pressable accessibilityLabel="Marcar todas como lidas" accessibilityRole="button" onPress={() => void viewModel.handleMarkAllAsRead()} style={styles.markAllButton}>
-                <Text style={styles.markAllButtonText}>Marcar todas como lidas</Text>
+        <SafeAreaProvider>
+          <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
+            <View style={styles.header}>
+              <Pressable accessibilityLabel={t('notifications.close')} accessibilityRole="button" onPress={viewModel.handleClose} style={styles.iconButton}>
+                <Ionicons name="arrow-back" size={24} color={colors.secondary} />
               </Pressable>
-            ) : (
+              <Text style={styles.title}>{t('notifications.title')}</Text>
               <View style={styles.headerSpacer} />
-            )}
-          </View>
-
-          {viewModel.error ? <Text style={styles.errorText}>{t(viewModel.error, { defaultValue: viewModel.error })}</Text> : null}
-          {viewModel.isLoading ? <Text style={styles.statusText}>{t('notifications.loading')}</Text> : null}
-          {!viewModel.isLoading && viewModel.notifications.length === 0 ? <Text style={styles.statusText}>{t('notifications.empty')}</Text> : null}
-
-          <ScrollView
-            contentContainerStyle={styles.list}
-            refreshControl={
-              <RefreshControl
-                refreshing={viewModel.isLoading}
-                onRefresh={viewModel.handleRefreshUnreadCount}
-                colors={[colors.primary]}
-              />
-            }
-            onEndReached={viewModel.handleLoadMore}
-            onEndReachedThreshold={0.5}
-          >
-            {viewModel.notifications.map((notification) => (
-              <View key={notification.userNotificationId} style={[styles.notificationItem, !notification.readAt && styles.unreadItem]}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ busy: viewModel.isUpdating }}
-                  onPress={() => void viewModel.handleSelectNotification(notification)}
-                  style={styles.notificationContent}
-                >
-                  <View style={styles.itemHeader}>
-                    <Text style={styles.itemTitle}>{notification.title}</Text>
-                    {!notification.readAt ? <View style={styles.unreadDot} /> : null}
-                  </View>
-                  <Text numberOfLines={2} style={styles.itemPreview}>{getNotificationPreview(notification)}</Text>
-                  <Text style={styles.itemDate}>{new Date(notification.createdAt).toLocaleDateString('pt-BR')}</Text>
+              {viewModel.hasUnread && viewModel.notifications.length > 0 ? (
+                <Pressable accessibilityLabel="Marcar todas como lidas" accessibilityRole="button" onPress={() => void viewModel.handleMarkAllAsRead()} style={styles.markAllButton}>
+                  <Text style={styles.markAllButtonText}>Marcar todas como lidas</Text>
                 </Pressable>
-                <Pressable
-                  accessibilityLabel={t('notifications.delete')}
-                  accessibilityRole="button"
-                  disabled={viewModel.isUpdating}
-                  onPress={() => void viewModel.handleDeleteNotification(notification)}
-                  style={styles.dismissButton}
-                >
-                  <Ionicons name="close" size={20} color={colors.secondary} />
-                </Pressable>
-              </View>
-            ))}
+              ) : (
+                <View style={styles.headerSpacer} />
+              )}
+            </View>
 
-            {viewModel.isLoadingMore && (
-              <View style={styles.loadMoreContainer}>
-                <Text style={styles.loadMoreText}>Carregando mais...</Text>
-              </View>
-            )}
+            {viewModel.error ? <Text style={styles.errorText}>{t(viewModel.error, { defaultValue: viewModel.error })}</Text> : null}
+            {viewModel.isLoading ? <Text style={styles.statusText}>{t('notifications.loading')}</Text> : null}
+            {!viewModel.isLoading && viewModel.notifications.length === 0 ? <Text style={styles.statusText}>{t('notifications.empty')}</Text> : null}
 
-            {viewModel.hasNextPage === false && viewModel.notifications.length > 0 && !viewModel.isLoadingMore && (
-              <View style={styles.loadMoreContainer}>
-                <Text style={styles.loadMoreText}>Todas as notificações carregadas</Text>
-              </View>
-            )}
-          </ScrollView>
-        </View>
+            <ScrollView
+              contentContainerStyle={styles.list}
+              refreshControl={
+                <RefreshControl
+                  refreshing={viewModel.isLoading}
+                  onRefresh={viewModel.handleRefreshUnreadCount}
+                  colors={[colors.primary]}
+                />
+              }
+              onEndReached={viewModel.handleLoadMore}
+              onEndReachedThreshold={0.5}
+            >
+              {viewModel.notifications.map((notification) => (
+                <View key={notification.userNotificationId} style={[styles.notificationItem, !notification.readAt && styles.unreadItem]}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ busy: viewModel.isUpdating }}
+                    onPress={() => void viewModel.handleSelectNotification(notification)}
+                    style={styles.notificationContent}
+                  >
+                    <View style={styles.itemHeader}>
+                      <Text style={styles.itemTitle}>{notification.title}</Text>
+                      {!notification.readAt ? <View style={styles.unreadDot} /> : null}
+                    </View>
+                    <Text numberOfLines={2} style={styles.itemPreview}>{getNotificationPreview(notification)}</Text>
+                    <Text style={styles.itemDate}>{new Date(notification.createdAt).toLocaleDateString('pt-BR')}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel={t('notifications.delete')}
+                    accessibilityRole="button"
+                    disabled={viewModel.isUpdating}
+                    onPress={() => void viewModel.handleDeleteNotification(notification)}
+                    style={styles.dismissButton}
+                  >
+                    <Ionicons name="close" size={20} color={colors.secondary} />
+                  </Pressable>
+                </View>
+              ))}
+
+              {viewModel.isLoadingMore && (
+                <View style={styles.loadMoreContainer}>
+                  <Text style={styles.loadMoreText}>Carregando mais...</Text>
+                </View>
+              )}
+
+              {viewModel.hasNextPage === false && viewModel.notifications.length > 0 && !viewModel.isLoadingMore && (
+                <View style={styles.loadMoreContainer}>
+                  <Text style={styles.loadMoreText}>Todas as notificações carregadas</Text>
+                </View>
+              )}
+            </ScrollView>
+          </SafeAreaView>
+        </SafeAreaProvider>
       </Modal>
 
       <Modal animationType="slide" onRequestClose={() => viewModel.setSelectedNotification(null)} transparent={false} visible={selectedNotification !== null}>
-        <View style={styles.container}>
-          <View style={styles.header}>
-            <Pressable accessibilityLabel={t('notifications.back')} accessibilityRole="button" onPress={() => viewModel.setSelectedNotification(null)} style={styles.iconButton}>
-              <Ionicons name="arrow-back" size={24} color={colors.secondary} />
-            </Pressable>
-            <Text style={styles.title}>{t('notifications.detailTitle')}</Text>
-            <Pressable accessibilityLabel={t('notifications.close')} accessibilityRole="button" onPress={viewModel.handleClose} style={styles.iconButton}>
-              <Ionicons name="close" size={24} color={colors.secondary} />
-            </Pressable>
-          </View>
-
-          {selectedNotification ? (
-            <ScrollView contentContainerStyle={styles.detailContent}>
-              {viewModel.error ? <Alert message={t(viewModel.error, { defaultValue: viewModel.error })} /> : null}
-              <Text style={styles.detailTitle}>{selectedNotification.title}</Text>
-              <Text style={styles.itemDate}>{new Date(selectedNotification.createdAt).toLocaleDateString('pt-BR')}</Text>
-              <Text style={styles.detailMessage}>{selectedNotification.message}</Text>
-
-              {selectedNotification.advertisementId && (
-                <Pressable
-                  accessibilityLabel="Ver imóvel"
-                  accessibilityRole="button"
-                  onPress={() => {
-                    viewModel.setSelectedNotification(null)
-                    viewModel.handleClose()
-                    router.push(`/imoveis/detalhes-imovel/${selectedNotification.advertisementId}`)
-                  }}
-                  style={styles.viewPropertyButton}
-                >
-                  <Ionicons name="home-outline" size={18} color={colors.white} />
-                  <Text style={styles.viewPropertyButtonText}>Ver imóvel</Text>
-                </Pressable>
-              )}
-
-              <Pressable accessibilityRole="button" disabled={viewModel.isUpdating} onPress={() => void viewModel.handleDeleteNotification()} style={styles.deleteButton}>
-                <Ionicons name="trash-outline" size={18} color={colors.white} />
-                <Text style={styles.deleteButtonText}>{t('notifications.delete')}</Text>
+        <SafeAreaProvider>
+          <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
+            <View style={styles.header}>
+              <Pressable accessibilityLabel={t('notifications.back')} accessibilityRole="button" onPress={() => viewModel.setSelectedNotification(null)} style={styles.iconButton}>
+                <Ionicons name="arrow-back" size={24} color={colors.secondary} />
               </Pressable>
-            </ScrollView>
-          ) : null}
-        </View>
+              <Text style={styles.title}>{t('notifications.detailTitle')}</Text>
+              <Pressable accessibilityLabel={t('notifications.close')} accessibilityRole="button" onPress={viewModel.handleClose} style={styles.iconButton}>
+                <Ionicons name="close" size={24} color={colors.secondary} />
+              </Pressable>
+            </View>
+
+            {selectedNotification ? (
+              <ScrollView contentContainerStyle={styles.detailContent}>
+                {viewModel.error ? <Alert message={t(viewModel.error, { defaultValue: viewModel.error })} /> : null}
+                <Text style={styles.detailTitle}>{selectedNotification.title}</Text>
+                <Text style={styles.itemDate}>{new Date(selectedNotification.createdAt).toLocaleDateString('pt-BR')}</Text>
+                <Text style={styles.detailMessage}>{selectedNotification.message}</Text>
+
+                {selectedNotification.advertisementId && (
+                  <Pressable
+                    accessibilityLabel="Ver imóvel"
+                    accessibilityRole="button"
+                    onPress={() => {
+                      viewModel.setSelectedNotification(null)
+                      viewModel.handleClose()
+                      router.push(`/imoveis/detalhes-imovel/${selectedNotification.advertisementId}`)
+                    }}
+                    style={styles.viewPropertyButton}
+                  >
+                    <Ionicons name="home-outline" size={18} color={colors.white} />
+                    <Text style={styles.viewPropertyButtonText}>Ver imóvel</Text>
+                  </Pressable>
+                )}
+
+                <Pressable accessibilityRole="button" disabled={viewModel.isUpdating} onPress={() => void viewModel.handleDeleteNotification()} style={styles.deleteButton}>
+                  <Ionicons name="trash-outline" size={18} color={colors.white} />
+                  <Text style={styles.deleteButtonText}>{t('notifications.delete')}</Text>
+                </Pressable>
+              </ScrollView>
+            ) : null}
+          </SafeAreaView>
+        </SafeAreaProvider>
       </Modal>
     </>
   )

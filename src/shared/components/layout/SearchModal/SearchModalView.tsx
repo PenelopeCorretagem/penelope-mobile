@@ -5,6 +5,7 @@ import { APP_ROUTES } from '@shared/constants/routes'
 import { PropertiesFilters } from '@properties/pages/Properties/PropertiesModel'
 import ButtonView from '@shared/components/ui/Button'
 import { colors, spacing } from '@shared/styles/style'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { useSearchModalViewModel } from './useSearchModalViewModel'
 import { getSearchHistoryLabel } from './SearchModalModel'
 import { useTranslation } from 'react-i18next'
@@ -75,150 +76,154 @@ export default function SearchModalView({ visible, onClose }: SearchModalViewPro
       transparent={false}
       visible={visible}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.container}
-      >
-        <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('search.close')}
-            onPress={handleClose}
-            style={styles.actionButton}
+      <SafeAreaProvider>
+        <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.keyboardAvoidingView}
           >
-            <Ionicons name="arrow-back" size={24} color={colors.secondary} />
-          </Pressable>
+            <View style={styles.header}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('search.close')}
+                onPress={handleClose}
+                style={styles.actionButton}
+              >
+                <Ionicons name="arrow-back" size={24} color={colors.secondary} />
+              </Pressable>
 
-          <View style={styles.searchInputContainer}>
-            <TextInput
-              ref={inputRef}
-              autoCapitalize="none"
-              autoCorrect={false}
-              clearButtonMode="while-editing"
-              editable={!isInterpretingSearch}
-              maxLength={500}
-              onChangeText={(searchTerm) => updateFilters((currentFilters) => ({ ...currentFilters, searchTerm }))}
-              onSubmitEditing={handleSubmitSearch}
-              placeholder={t('search.placeholder')}
-              placeholderTextColor={colors.mutedText}
-              returnKeyType="search"
-              style={styles.searchInput}
-              value={filters.searchTerm}
-            />
-          </View>
+              <View style={styles.searchInputContainer}>
+                <TextInput
+                  ref={inputRef}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  clearButtonMode="while-editing"
+                  editable={!isInterpretingSearch}
+                  maxLength={500}
+                  onChangeText={(searchTerm) => updateFilters((currentFilters) => ({ ...currentFilters, searchTerm }))}
+                  onSubmitEditing={handleSubmitSearch}
+                  placeholder={t('search.placeholder')}
+                  placeholderTextColor={colors.mutedText}
+                  returnKeyType="search"
+                  style={styles.searchInput}
+                  value={filters.searchTerm}
+                />
+              </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={isListening ? t('search.stopVoice') : t('search.voice')}
-            disabled={isInterpretingSearch}
-            onPress={isListening ? () => handleVoiceSearch(false) : () => handleVoiceSearch(true)}
-            style={styles.actionButton}
-          >
-            <Ionicons name={isListening ? 'mic' : 'mic-outline'} size={22} color={colors.secondary} />
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={isExpanded ? t('search.closeFilters') : t('search.openFilters')}
-            onPress={() => setIsExpanded((value) => !value)}
-            style={styles.actionButton}
-          >
-            <Ionicons name="options-outline" size={22} color={colors.secondary} />
-          </Pressable>
-        </View>
-
-        <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
-          {speechError ? <Text style={styles.errorText}>{t(speechError)}</Text> : null}
-          {aiSearchError ? <Text style={styles.errorText}>{t(aiSearchError)}</Text> : null}
-          {isInterpretingSearch ? (
-            <View style={styles.aiLoading}>
-              <ActivityIndicator color={colors.primary} size="small" />
-              <Text style={styles.aiLoadingText}>{t('search.interpreting')}</Text>
-            </View>
-          ) : null}
-          {isExpanded ? (
-            <View style={styles.filterPanel}>
-              <OptionGroup
-                label={t('search.city')}
-                onSelect={(city) => updateFilters((currentFilters) => ({ ...currentFilters, city }))}
-                options={cityOptions.map((option) => ({
-                  ...option,
-                  label: 'label' in option ? option.label : t(option.labelKey),
-                }))}
-                value={filters.city}
-              />
-              <OptionGroup
-                label={t('search.region')}
-                onSelect={(region) => updateFilters((currentFilters) => ({ ...currentFilters, region }))}
-                options={regionOptions.map((option) => ({
-                  ...option,
-                  label: 'label' in option ? option.label : t(option.labelKey),
-                }))}
-                value={filters.region}
-              />
-              <OptionGroup
-                label={t('search.type')}
-                onSelect={(type) => updateFilters((currentFilters) => ({ ...currentFilters, type: (type ?? 'TODOS') as PropertiesFilters['type'] }))}
-                options={[
-                  { label: t('common.all'), value: 'TODOS' },
-                  ...Object.values(PROPERTY_TYPES).map(({ domainKey }) => ({ label: t(`search.typeOptions.${domainKey}`), value: domainKey })),
-                ]}
-                value={filters.type}
-              />
-              <OptionGroup
-                label={t('search.sort')}
-                onSelect={(sortOrder) => updateFilters((currentFilters) => ({ ...currentFilters, sortOrder: (sortOrder ?? 'distance') as PropertiesFilters['sortOrder'] }))}
-                options={sortOptions.map((option) => ({ label: t(option.labelKey), value: option.value }))}
-                value={filters.sortOrder}
-              />
-
-              <ButtonView
-                accessibilityLabel={t('common.clearFilters')}
-                label={t('common.clearFilters')}
-                onPress={resetFilters}
-                style={({ pressed }) => ({
-                  backgroundColor: colors.secondary,
-                  borderRadius: 8,
-                  marginTop: spacing.sm,
-                  opacity: pressed ? 0.8 : 1,
-                })}
-              />
-              <ButtonView
-                accessibilityLabel={t('common.applyFilters')}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isListening ? t('search.stopVoice') : t('search.voice')}
                 disabled={isInterpretingSearch}
-                label={isInterpretingSearch ? t('search.interpretingShort') : filters.searchTerm.trim() ? t('search.aiSearch') : t('common.applyFilters')}
-                onPress={handleSubmitSearch}
-                style={({ pressed }) => ({
-                  backgroundColor: colors.primary,
-                  borderRadius: 8,
-                  marginTop: spacing.sm,
-                  opacity: pressed ? 0.8 : 1,
-                })}
-              />
+                onPress={isListening ? () => handleVoiceSearch(false) : () => handleVoiceSearch(true)}
+                style={styles.actionButton}
+              >
+                <Ionicons name={isListening ? 'mic' : 'mic-outline'} size={22} color={colors.secondary} />
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isExpanded ? t('search.closeFilters') : t('search.openFilters')}
+                onPress={() => setIsExpanded((value) => !value)}
+                style={styles.actionButton}
+              >
+                <Ionicons name="options-outline" size={22} color={colors.secondary} />
+              </Pressable>
             </View>
-          ) : searchHistory.length > 0 ? (
-            <View style={styles.historyPanel}>
-              <Text style={styles.historyTitle}>{t('search.recent')}</Text>
-              {searchHistory.map((entry, index) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={`${entry.searchTerm}-${entry.city}-${entry.region}-${entry.type}-${index}`}
-                  onPress={() => handleSelectSearchHistory(entry)}
-                  style={styles.historyItem}
-                >
-                  <Ionicons name="time-outline" size={18} color={colors.mutedText} />
-                  <Text style={styles.historyText}>
-                    {(() => {
-                      const label = getSearchHistoryLabel(entry)
-                      return 'value' in label ? label.value : t(label.key, label.params ?? {})
-                    })()}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+            <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
+              {speechError ? <Text style={styles.errorText}>{t(speechError)}</Text> : null}
+              {aiSearchError ? <Text style={styles.errorText}>{t(aiSearchError)}</Text> : null}
+              {isInterpretingSearch ? (
+                <View style={styles.aiLoading}>
+                  <ActivityIndicator color={colors.primary} size="small" />
+                  <Text style={styles.aiLoadingText}>{t('search.interpreting')}</Text>
+                </View>
+              ) : null}
+              {isExpanded ? (
+                <View style={styles.filterPanel}>
+                  <OptionGroup
+                    label={t('search.city')}
+                    onSelect={(city) => updateFilters((currentFilters) => ({ ...currentFilters, city }))}
+                    options={cityOptions.map((option) => ({
+                      ...option,
+                      label: 'label' in option ? option.label : t(option.labelKey),
+                    }))}
+                    value={filters.city}
+                  />
+                  <OptionGroup
+                    label={t('search.region')}
+                    onSelect={(region) => updateFilters((currentFilters) => ({ ...currentFilters, region }))}
+                    options={regionOptions.map((option) => ({
+                      ...option,
+                      label: 'label' in option ? option.label : t(option.labelKey),
+                    }))}
+                    value={filters.region}
+                  />
+                  <OptionGroup
+                    label={t('search.type')}
+                    onSelect={(type) => updateFilters((currentFilters) => ({ ...currentFilters, type: (type ?? 'TODOS') as PropertiesFilters['type'] }))}
+                    options={[
+                      { label: t('common.all'), value: 'TODOS' },
+                      ...Object.values(PROPERTY_TYPES).map(({ domainKey }) => ({ label: t(`search.typeOptions.${domainKey}`), value: domainKey })),
+                    ]}
+                    value={filters.type}
+                  />
+                  <OptionGroup
+                    label={t('search.sort')}
+                    onSelect={(sortOrder) => updateFilters((currentFilters) => ({ ...currentFilters, sortOrder: (sortOrder ?? 'distance') as PropertiesFilters['sortOrder'] }))}
+                    options={sortOptions.map((option) => ({ label: t(option.labelKey), value: option.value }))}
+                    value={filters.sortOrder}
+                  />
+
+                  <ButtonView
+                    accessibilityLabel={t('common.clearFilters')}
+                    label={t('common.clearFilters')}
+                    onPress={resetFilters}
+                    style={({ pressed }) => ({
+                      backgroundColor: colors.secondary,
+                      borderRadius: 8,
+                      marginTop: spacing.sm,
+                      opacity: pressed ? 0.8 : 1,
+                    })}
+                  />
+                  <ButtonView
+                    accessibilityLabel={t('common.applyFilters')}
+                    disabled={isInterpretingSearch}
+                    label={isInterpretingSearch ? t('search.interpretingShort') : filters.searchTerm.trim() ? t('search.aiSearch') : t('common.applyFilters')}
+                    onPress={handleSubmitSearch}
+                    style={({ pressed }) => ({
+                      backgroundColor: colors.primary,
+                      borderRadius: 8,
+                      marginTop: spacing.sm,
+                      opacity: pressed ? 0.8 : 1,
+                    })}
+                  />
+                </View>
+              ) : searchHistory.length > 0 ? (
+                <View style={styles.historyPanel}>
+                  <Text style={styles.historyTitle}>{t('search.recent')}</Text>
+                  {searchHistory.map((entry, index) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={`${entry.searchTerm}-${entry.city}-${entry.region}-${entry.type}-${index}`}
+                      onPress={() => handleSelectSearchHistory(entry)}
+                      style={styles.historyItem}
+                    >
+                      <Ionicons name="time-outline" size={18} color={colors.mutedText} />
+                      <Text style={styles.historyText}>
+                        {(() => {
+                          const label = getSearchHistoryLabel(entry)
+                          return 'value' in label ? label.value : t(label.key, label.params ?? {})
+                        })()}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   )
 }
@@ -227,6 +232,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
   header: {
     alignItems: 'center',

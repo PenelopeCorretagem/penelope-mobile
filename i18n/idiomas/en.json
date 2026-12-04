@@ -15,6 +15,8 @@
   "auth": {
     "email": "Email",
     "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "loginTitle": "Sign in",
     "loginSubtitle": "Use your email and password to sign in.",
     "login": "Sign in",
@@ -64,6 +66,8 @@
     "notifications": "Notifications",
     "notificationsDescription": "Manage alerts for new properties and suggestions.",
     "notificationSettings": {
+      "title": "Notificações",
+      "description": "Escolha quais notificações você deseja receber no seu dispositivo.",
       "loading": "Loading notification preferences...",
       "permissionWarningTitle": "Notifications are disabled in system settings",
       "permissionWarningDescription": "To receive alerts about new properties and suggestions, enable notifications in your device settings.",
@@ -146,7 +150,7 @@
     "interpretingShort": "Interpreting...",
     "sortOptions": {"distance": "Closest", "asc": "A to Z", "desc": "Z to A"},
     "typeOptions": {"LANCAMENTO": "New developments", "DISPONIVEL": "Available", "EM_OBRAS": "Under construction"},
-    "errors": {"speechRecognition": "We couldn't recognize your speech.", "maxLength": "Searches can be up to 500 characters.", "aiInterpretation": "We couldn't interpret your search with AI.", "voiceUnavailable": "Voice search is unavailable in this environment. Use a development build of the app.", "microphonePermission": "Microphone permission was denied. Enable access to use voice search.", "voiceStart": "We couldn't start voice search."},
+    "errors": {"speechRecognition": "We couldn't recognize your speech.", "maxLength": "Searches can be up to 500 characters.", "aiInterpretation": "We couldn't interpret your search with AI.", "authenticationRequired": "Sign in to use AI search.", "aiUnavailable": "AI search is temporarily unavailable due to high demand. Please try again in a few moments.", "voiceUnavailable": "Voice search is unavailable in this environment. Use a development build of the app.", "microphonePermission": "Microphone permission was denied. Enable access to use voice search.", "voiceStart": "We couldn't start the voice search."},
     "history": {"minBedrooms": "{{count}}+ bedrooms", "maxPrice": "Up to {{price}}", "filtered": "Filtered search"}
   },
   "properties": {

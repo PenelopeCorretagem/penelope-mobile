@@ -1,7 +1,7 @@
-import { useEffect, useCallback, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { router } from 'expo-router'
 import { useAuth } from '@shared/context/AuthContext'
-import { Linking } from 'react-native'
+import { AppState, Linking } from 'react-native'
 import {
   setupNotificationListeners,
   handleNotificationResponse,
@@ -10,31 +10,16 @@ import {
   unregisterDeviceToken,
   setBadgeCount,
   clearBadge,
-  showPermissionModalIfNeeded,
   savePendingDeepLink,
   getAndClearPendingDeepLink,
   parsePushNotificationData,
 } from '@shared/services/pushNotificationService'
 import type { PushNotificationData } from '@shared/dtos/pushNotification'
 
-type PermissionModalProps = {
-  visible: boolean
-  onAllow: () => Promise<void>
-  onLater: () => void
-  onOpenSettings: () => void
-}
-
-let PermissionModalComponent: React.ComponentType<PermissionModalProps> | null = null
-
-export function setPermissionModalComponent(component: React.ComponentType<PermissionModalProps>) {
-  PermissionModalComponent = component
-}
-
 export function usePushNotifications() {
   const { isAuthenticated, accessToken, logout } = useAuth()
   const listenersRef = useRef<(() => void) | null>(null)
   const handledNotificationIdsRef = useRef<Set<number>>(new Set())
-  const permissionModalVisibleRef = useRef(false)
 
   // Registrar token quando autentica
   useEffect(() => {
@@ -51,8 +36,8 @@ export function usePushNotifications() {
         return
       }
 
-      // Registrar token silenciosamente
-      const token = await maybeRegisterToken(accessToken ?? undefined)
+      await maybeRegisterToken(accessToken ?? undefined, true)
+      if (!mounted) return
 
       // Configurar listeners se ainda não feito
       if (!listenersRef.current && mounted) {
@@ -109,13 +94,6 @@ export function usePushNotifications() {
         await setBadgeCount(unreadCount)
       }
 
-      // Verificar se deve mostrar modal de permissão (apenas uma vez por usuário)
-      if (mounted && token) {
-        const shouldShow = await showPermissionModalIfNeeded(accessToken ?? undefined)
-        if (shouldShow && PermissionModalComponent) {
-          permissionModalVisibleRef.current = true
-        }
-      }
     }
 
     void onAuthChange()
@@ -127,6 +105,20 @@ export function usePushNotifications() {
         listenersRef.current = null
       }
     }
+  }, [isAuthenticated, accessToken])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return
+
+      void (async () => {
+        await maybeRegisterToken(accessToken ?? undefined, true, false)
+      })()
+    })
+
+    return () => subscription.remove()
   }, [isAuthenticated, accessToken])
 
   // Handle deep links externos (penelope://imoveis/detalhes-imovel/{id})
@@ -155,42 +147,7 @@ export function usePushNotifications() {
     return () => subscription.remove()
   }, [isAuthenticated])
 
-  // Função para mostrar modal de permissão
-  const showPermissionModal = useCallback(() => {
-    if (!PermissionModalComponent) return
-
-    permissionModalVisibleRef.current = true
-    // O componente será renderizado condicionalmente no layout
-  }, [])
-
-  // Funções expostas para o componente de modal
-  const handlePermissionAllow = useCallback(async () => {
-    permissionModalVisibleRef.current = false
-    const token = await maybeRegisterToken(accessToken ?? undefined)
-    if (token) {
-      const unreadCount = await getUnreadCountFromApi()
-      await setBadgeCount(unreadCount)
-    }
-  }, [accessToken])
-
-  const handlePermissionLater = useCallback(() => {
-    permissionModalVisibleRef.current = false
-  }, [])
-
-  const handlePermissionOpenSettings = useCallback(() => {
-    permissionModalVisibleRef.current = false
-    Linking.openSettings()
-  }, [])
-
-  // Getter para o estado do modal
-  const isPermissionModalVisible = permissionModalVisibleRef.current
-
   return {
-    isPermissionModalVisible,
-    showPermissionModal,
-    handlePermissionAllow,
-    handlePermissionLater,
-    handlePermissionOpenSettings,
     // Re-exportar funções para uso em outros lugares
     maybeRegisterToken,
     unregisterDeviceToken,

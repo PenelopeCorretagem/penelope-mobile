@@ -34,10 +34,9 @@ yarn-error.*
 .env
 .env*.local
 
-# local credentials and Firebase config
+# Local signing credentials stay out of Git.
 /credentials/
 /credentials.json
-/google-services.json
 
 # typescript
 *.tsbuildinfo

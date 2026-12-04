@@ -16,6 +16,7 @@ import {
 } from '@properties/pages/Properties/PropertiesModel'
 import { getAllAdvertisements } from '@properties/services/advertisementService'
 import { interpretPropertySearch } from '@properties/services/propertySearchService'
+import { ApiRequestError } from '@shared/infrastructure/apiClient'
 import {
   defaultFilters,
   getFiltersFromRouteParams,
@@ -332,7 +333,13 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
       }, historySearchTerm)
     } catch (error) {
       console.error('Falha ao interpretar pesquisa com IA', error)
-      setAiSearchError('search.errors.aiInterpretation')
+      if (error instanceof ApiRequestError && (error.status === 401 || error.status === 403)) {
+        setAiSearchError('search.errors.authenticationRequired')
+      } else if (error instanceof ApiRequestError && error.status === 503) {
+        setAiSearchError('search.errors.aiUnavailable')
+      } else {
+        setAiSearchError('search.errors.aiInterpretation')
+      }
     } finally {
       setIsInterpretingSearch(false)
     }
