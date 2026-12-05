@@ -1,10 +1,13 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { router } from 'expo-router'
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import Alert from '@shared/components/feedback/Alert'
 import { colors, spacing } from '@shared/styles/style'
-import { getNotificationPreview } from './NotificationsModalModel'
+import {
+  formatNotificationDate,
+  getNotificationPreview,
+  getNotificationPropertyCount,
+} from './NotificationsModalModel'
 import { useNotificationsModalViewModel } from './useNotificationsModalViewModel'
 import { useTranslation } from 'react-i18next'
 
@@ -41,22 +44,29 @@ export default function NotificationsModalView(props: NotificationsModalViewProp
 
             {viewModel.error ? <Text style={styles.errorText}>{t(viewModel.error, { defaultValue: viewModel.error })}</Text> : null}
             {viewModel.isLoading ? <Text style={styles.statusText}>{t('notifications.loading')}</Text> : null}
-            {!viewModel.isLoading && viewModel.notifications.length === 0 ? <Text style={styles.statusText}>{t('notifications.empty')}</Text> : null}
 
-            <ScrollView
+            <FlatList
               contentContainerStyle={styles.list}
-              refreshControl={
-                <RefreshControl
-                  refreshing={viewModel.isLoading}
-                  onRefresh={viewModel.handleRefreshUnreadCount}
-                  colors={[colors.primary]}
-                />
-              }
+              data={viewModel.notifications}
+              keyExtractor={(notification) => String(notification.userNotificationId)}
+              refreshing={viewModel.isLoading}
+              onRefresh={viewModel.handleRefreshUnreadCount}
               onEndReached={viewModel.handleLoadMore}
               onEndReachedThreshold={0.5}
-            >
-              {viewModel.notifications.map((notification) => (
-                <View key={notification.userNotificationId} style={[styles.notificationItem, !notification.readAt && styles.unreadItem]}>
+              ListEmptyComponent={!viewModel.isLoading && viewModel.notifications.length === 0
+                ? <Text style={styles.statusText}>{t('notifications.empty')}</Text>
+                : undefined}
+              ListFooterComponent={viewModel.isLoadingMore ? (
+                <View style={styles.loadMoreContainer}>
+                  <Text style={styles.loadMoreText}>Carregando mais...</Text>
+                </View>
+              ) : viewModel.hasNextPage === false && viewModel.notifications.length > 0 ? (
+                <View style={styles.loadMoreContainer}>
+                  <Text style={styles.loadMoreText}>Todas as notificações carregadas</Text>
+                </View>
+              ) : undefined}
+              renderItem={({ item: notification }) => (
+                <View style={[styles.notificationItem, !notification.readAt && styles.unreadItem]}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ busy: viewModel.isUpdating }}
@@ -68,7 +78,14 @@ export default function NotificationsModalView(props: NotificationsModalViewProp
                       {!notification.readAt ? <View style={styles.unreadDot} /> : null}
                     </View>
                     <Text numberOfLines={2} style={styles.itemPreview}>{getNotificationPreview(notification)}</Text>
-                    <Text style={styles.itemDate}>{new Date(notification.createdAt).toLocaleDateString('pt-BR')}</Text>
+                    <View style={styles.itemFooter}>
+                      {notification.type === 'NEW_PROPERTY' && getNotificationPropertyCount(notification) > 0 ? (
+                        <View accessibilityLabel={`${getNotificationPropertyCount(notification)} imóveis`} style={styles.propertyCountBadge}>
+                          <Text style={styles.propertyCountText}>{getNotificationPropertyCount(notification)}</Text>
+                        </View>
+                      ) : null}
+                      <Text style={styles.itemDate}>{formatNotificationDate(notification.createdAt)}</Text>
+                    </View>
                   </Pressable>
                   <Pressable
                     accessibilityLabel={t('notifications.delete')}
@@ -80,20 +97,8 @@ export default function NotificationsModalView(props: NotificationsModalViewProp
                     <Ionicons name="close" size={20} color={colors.secondary} />
                   </Pressable>
                 </View>
-              ))}
-
-              {viewModel.isLoadingMore && (
-                <View style={styles.loadMoreContainer}>
-                  <Text style={styles.loadMoreText}>Carregando mais...</Text>
-                </View>
               )}
-
-              {viewModel.hasNextPage === false && viewModel.notifications.length > 0 && !viewModel.isLoadingMore && (
-                <View style={styles.loadMoreContainer}>
-                  <Text style={styles.loadMoreText}>Todas as notificações carregadas</Text>
-                </View>
-              )}
-            </ScrollView>
+            />
           </SafeAreaView>
         </SafeAreaProvider>
       </Modal>
@@ -115,22 +120,26 @@ export default function NotificationsModalView(props: NotificationsModalViewProp
               <ScrollView contentContainerStyle={styles.detailContent}>
                 {viewModel.error ? <Alert message={t(viewModel.error, { defaultValue: viewModel.error })} /> : null}
                 <Text style={styles.detailTitle}>{selectedNotification.title}</Text>
-                <Text style={styles.itemDate}>{new Date(selectedNotification.createdAt).toLocaleDateString('pt-BR')}</Text>
+                <Text style={styles.itemDate}>{formatNotificationDate(selectedNotification.createdAt)}</Text>
                 <Text style={styles.detailMessage}>{selectedNotification.message}</Text>
 
-                {selectedNotification.advertisementId && (
+                {getNotificationPropertyCount(selectedNotification) > 0 && (
                   <Pressable
-                    accessibilityLabel="Ver imóvel"
+                    accessibilityLabel={
+                      getNotificationPropertyCount(selectedNotification) === 1
+                        ? 'Ver imóvel'
+                        : `Ver ${getNotificationPropertyCount(selectedNotification)} imóveis`
+                    }
                     accessibilityRole="button"
-                    onPress={() => {
-                      viewModel.setSelectedNotification(null)
-                      viewModel.handleClose()
-                      router.push(`/imoveis/detalhes-imovel/${selectedNotification.advertisementId}`)
-                    }}
+                    onPress={() => viewModel.openNotificationProperties(selectedNotification)}
                     style={styles.viewPropertyButton}
                   >
                     <Ionicons name="home-outline" size={18} color={colors.white} />
-                    <Text style={styles.viewPropertyButtonText}>Ver imóvel</Text>
+                    <Text style={styles.viewPropertyButtonText}>
+                      {getNotificationPropertyCount(selectedNotification) === 1
+                        ? 'Ver imóvel'
+                        : `Ver ${getNotificationPropertyCount(selectedNotification)} imóveis`}
+                    </Text>
                   </Pressable>
                 )}
 
@@ -163,6 +172,9 @@ const styles = StyleSheet.create({
   itemTitle: { color: colors.text, flex: 1, fontSize: 16, fontWeight: '700' },
   itemPreview: { color: colors.mutedText, fontSize: 14, lineHeight: 20, marginTop: spacing.sm },
   itemDate: { color: colors.mutedText, fontSize: 12, marginTop: spacing.sm },
+  itemFooter: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  propertyCountBadge: { alignItems: 'center', backgroundColor: colors.primaryLight, borderRadius: 999, minWidth: 24, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  propertyCountText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
   unreadDot: { backgroundColor: colors.primary, borderRadius: 999, height: 8, marginLeft: spacing.sm, width: 8 },
   dismissButton: { alignItems: 'center', justifyContent: 'flex-start', marginLeft: spacing.sm, minHeight: 28, minWidth: 28 },
   statusText: { color: colors.mutedText, padding: spacing.lg, textAlign: 'center' },

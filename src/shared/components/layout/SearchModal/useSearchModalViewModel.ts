@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction 
 import { Platform, TextInput } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
-import Constants from 'expo-constants'
+import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { requireOptionalNativeModule } from 'expo'
 import { PROPERTY_TYPES } from '@constant/propertyTypes'
 import { APP_ROUTES, isAppRouteActive } from '@shared/constants/routes'
@@ -39,13 +39,33 @@ let speechRecognitionModule: SpeechRecognitionModule | null = null
 
 const getSpeechRecognitionModule = () => {
   if (speechRecognitionModule) return speechRecognitionModule
-  if (Platform.OS === 'web' || Constants.expoGoConfig) return null
-  if (!requireOptionalNativeModule('ExpoSpeechRecognition')) return null
+
+  if (Platform.OS === 'web') {
+    console.warn('Pesquisa por voz indisponível: o app está sendo executado na web.')
+    return null
+  }
+
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    console.warn('Pesquisa por voz requer um development build; o app está sendo executado no Expo Go.')
+    return null
+  }
+
+  if (!requireOptionalNativeModule<SpeechRecognitionModule>('ExpoSpeechRecognition')) {
+    console.error('Módulo nativo ExpoSpeechRecognition não está registrado neste app. Instale um development build atualizado.')
+    return null
+  }
 
   try {
-    speechRecognitionModule = require('expo-speech-recognition').ExpoSpeechRecognitionModule as SpeechRecognitionModule
+    const module = require('expo-speech-recognition').ExpoSpeechRecognitionModule as SpeechRecognitionModule | undefined
+    if (!module) {
+      console.error('O pacote expo-speech-recognition não exportou ExpoSpeechRecognitionModule.')
+      return null
+    }
+
+    speechRecognitionModule = module
     return speechRecognitionModule
-  } catch {
+  } catch (error) {
+    console.error('Falha ao carregar o pacote expo-speech-recognition.', error)
     return null
   }
 }
@@ -60,6 +80,10 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
   const inputRef = useRef<TextInput>(null)
   const lastAppliedFiltersRef = useRef<PropertiesFilters>(getFiltersFromRouteParams(routeParams))
   const [filters, setFilters] = useState<PropertiesFilters>(() => getFiltersFromRouteParams(routeParams))
+  const filtersRef = useRef(filters)
+  filtersRef.current = filters
+  const voiceTranscriptRef = useRef('')
+  const shouldSubmitVoiceSearchRef = useRef(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [isListening, setIsListening] = useState(false)
   const [speechError, setSpeechError] = useState<string | null>(null)
@@ -225,34 +249,6 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
     setAiSearchError(null)
   }, [isSearchWithinProperties, routeParams.city, routeParams.maxPrice, routeParams.minBedrooms, routeParams.region, routeParams.searchTerm, routeParams.sortOrder, routeParams.type, visible])
 
-  useEffect(() => {
-    if (!visible) return
-
-    const module = getSpeechRecognitionModule()
-    if (!module) return
-
-    const startListener = module.addListener('start', () => setIsListening(true))
-    const endListener = module.addListener('end', () => setIsListening(false))
-    const resultListener = module.addListener('result', (event) => {
-      const transcript = event.results[0]?.transcript?.trim()
-      if (!transcript) return
-
-      updateFilters((currentFilters) => ({ ...currentFilters, searchTerm: transcript }))
-    })
-    const errorListener = module.addListener('error', (event) => {
-      setSpeechError('search.errors.speechRecognition')
-      setIsListening(false)
-    })
-
-    return () => {
-      startListener.remove()
-      endListener.remove()
-      resultListener.remove()
-      errorListener.remove()
-      module.stop()
-    }
-  }, [updateFilters, visible])
-
   const hasActiveFilterState = hasActiveFilters(filters)
 
   const applySearch = useCallback((nextFilters: PropertiesFilters, historySearchTerm = nextFilters.searchTerm) => {
@@ -283,12 +279,13 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
   const handleSubmitSearch = useCallback(async () => {
     if (isInterpretingSearch) return
 
+    const currentFilters = filtersRef.current
     const normalizedFilters = {
       ...defaultFilters,
-      ...filters,
-      searchTerm: filters.searchTerm.trim(),
+      ...currentFilters,
+      searchTerm: currentFilters.searchTerm.trim(),
     }
-    const historySearchTerm = filters.searchTerm
+    const historySearchTerm = currentFilters.searchTerm
     const transcript = historySearchTerm.trim()
     setAiSearchError(null)
 
@@ -343,7 +340,50 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
     } finally {
       setIsInterpretingSearch(false)
     }
-  }, [applySearch, countryOptions.cities, countryOptions.regions, filters, isInterpretingSearch])
+  }, [applySearch, countryOptions.cities, countryOptions.regions, isInterpretingSearch])
+
+  const handleSubmitSearchRef = useRef(handleSubmitSearch)
+  handleSubmitSearchRef.current = handleSubmitSearch
+
+  useEffect(() => {
+    if (!visible) return
+
+    const module = getSpeechRecognitionModule()
+    if (!module) return
+
+    const startListener = module.addListener('start', () => setIsListening(true))
+    const endListener = module.addListener('end', () => {
+      setIsListening(false)
+      if (!shouldSubmitVoiceSearchRef.current) return
+
+      shouldSubmitVoiceSearchRef.current = false
+      if (voiceTranscriptRef.current) {
+        void handleSubmitSearchRef.current()
+      }
+    })
+    const resultListener = module.addListener('result', (event) => {
+      const transcript = event.results[0]?.transcript?.trim()
+      if (!transcript) return
+
+      voiceTranscriptRef.current = transcript
+      filtersRef.current = { ...filtersRef.current, searchTerm: transcript }
+      updateFilters(filtersRef.current)
+    })
+    const errorListener = module.addListener('error', (event) => {
+      shouldSubmitVoiceSearchRef.current = false
+      setSpeechError('search.errors.speechRecognition')
+      setIsListening(false)
+    })
+
+    return () => {
+      shouldSubmitVoiceSearchRef.current = false
+      startListener.remove()
+      endListener.remove()
+      resultListener.remove()
+      errorListener.remove()
+      module.stop()
+    }
+  }, [updateFilters, visible])
 
   const handleClose = useCallback(() => {
     if (isInterpretingSearch) return
@@ -378,10 +418,11 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
     if (!shouldStart) {
       setIsListening(false)
       module.stop()
-      handleSubmitSearch()
       return
     }
 
+    voiceTranscriptRef.current = ''
+    shouldSubmitVoiceSearchRef.current = false
     try {
       const permission = await module.requestPermissionsAsync()
       if (!permission.granted) {
@@ -390,6 +431,7 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
       }
 
       setSpeechError(null)
+      shouldSubmitVoiceSearchRef.current = true
       setIsListening(true)
       module.start({
         lang: 'pt-BR',
@@ -398,6 +440,7 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
       })
     } catch (error) {
       console.error('Erro ao iniciar reconhecimento de voz', error)
+      shouldSubmitVoiceSearchRef.current = false
       setSpeechError('search.errors.voiceStart')
       setIsListening(false)
     }

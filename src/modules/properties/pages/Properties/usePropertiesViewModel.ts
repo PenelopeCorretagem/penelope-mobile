@@ -7,12 +7,14 @@ import { requestDeviceLocation } from '@service-penelopec/locationService'
 import { useFavorites } from '@shared/context/FavoritesContext'
 import {
   filterFavoriteGroups,
+  filterAdvertisementGroups,
   getAdvertisementDistanceInKm,
   getAvailableCities,
   getAvailableRegions,
   getFilteredGroups,
   getTotalResults,
   initialPropertiesFilters,
+  parseAdvertisementIds,
   PropertiesFilters,
   PropertyGroups,
   sortAdvertisements,
@@ -30,7 +32,8 @@ const FEED_PAGE_SIZE = 4
 export function usePropertiesViewModel({ favoritesOnly = false }: { favoritesOnly?: boolean } = {}) {
   const router = useRouter()
   const { favoriteIds } = useFavorites()
-  const { city, maxPrice, minBedrooms, region, searchTerm, sortOrder, type } = useLocalSearchParams<{
+  const { advertisementIds, city, maxPrice, minBedrooms, region, searchTerm, sortOrder, type } = useLocalSearchParams<{
+    advertisementIds?: string | string[]
     city?: string | string[]
     maxPrice?: string | string[]
     minBedrooms?: string | string[]
@@ -101,6 +104,25 @@ export function usePropertiesViewModel({ favoritesOnly = false }: { favoritesOnl
     setError(null)
 
     try {
+      if (advertisementIds !== undefined) {
+        const selectedIds = parseAdvertisementIds(advertisementIds)
+        const allActiveAdvertisements = selectedIds.length > 0
+          ? toAdvertisementList(await getAllAdvertisements({ active: true }))
+          : []
+        const advertisementsById = new Map(
+          allActiveAdvertisements.map((advertisement) => [advertisement.id, advertisement]),
+        )
+        setGroups({
+          launch: [],
+          available: selectedIds.flatMap((id) => {
+            const advertisement = advertisementsById.get(id)
+            return advertisement ? [advertisement] : []
+          }),
+          underConstruction: [],
+        })
+        return
+      }
+
       const [launch, available, underConstruction] = await Promise.all([
         getAllAdvertisements({ type: PROPERTY_TYPES.LANCAMENTO.apiValue, active: true }),
         getAllAdvertisements({ type: PROPERTY_TYPES.DISPONIVEL.apiValue, active: true }),
@@ -116,20 +138,22 @@ export function usePropertiesViewModel({ favoritesOnly = false }: { favoritesOnl
       console.error('Falha ao carregar imóveis', loadError)
       setError('properties.loadError')
     } finally {
-        setTimeout(() => {
+      setTimeout(() => {
         setIsLoading(false)
       }, 1500)
     }
-  }, [])
+  }, [advertisementIds])
 
   useEffect(() => {
     void loadAdvertisements()
   }, [loadAdvertisements])
 
-  const groupsForDisplay = useMemo(
-    () => favoritesOnly ? filterFavoriteGroups(groups, favoriteIds) : groups,
-    [favoriteIds, favoritesOnly, groups],
-  )
+  const groupsForDisplay = useMemo(() => {
+    const baseGroups = favoritesOnly ? filterFavoriteGroups(groups, favoriteIds) : groups
+    return advertisementIds === undefined
+      ? baseGroups
+      : filterAdvertisementGroups(baseGroups, parseAdvertisementIds(advertisementIds))
+  }, [advertisementIds, favoriteIds, favoritesOnly, groups])
   const filteredGroups = useMemo(() => getFilteredGroups(groupsForDisplay, filters, deviceLocation ?? undefined), [deviceLocation, filters, groupsForDisplay])
   const advertisements = useMemo(() => sortAdvertisements(
     Object.values(filteredGroups).flat(),
@@ -184,8 +208,8 @@ export function usePropertiesViewModel({ favoritesOnly = false }: { favoritesOnl
     filters,
     groups: filteredGroups,
     isLoading,
-      hasMoreAdvertisements,
-      loadMoreAdvertisements,
+    hasMoreAdvertisements,
+    loadMoreAdvertisements,
     retry: loadAdvertisements,
     totalResults,
     updateFilters,

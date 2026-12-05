@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { UserNotificationItemDto, NotificationsPage } from '@shared/dtos/notification'
+import { useRouter } from 'expo-router'
+import { APP_ROUTES } from '@constant/routes'
+import type { UserNotificationItemDto } from '@shared/dtos/notification'
 import {
   getUserNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
   softDeleteNotification,
   getUnreadNotificationCount,
+  type NotificationsPage,
 } from '@service-penelopec/notificationService'
-import { hasUnreadNotifications } from './NotificationsModalModel'
+import { getNotificationAdvertisementIds, hasUnreadNotifications } from './NotificationsModalModel'
 
 type NotificationsModalViewModelProps = {
   visible: boolean
@@ -20,6 +23,7 @@ export function useNotificationsModalViewModel({
   onClose,
   onUnreadCountChange,
 }: NotificationsModalViewModelProps) {
+  const router = useRouter()
   const [notifications, setNotifications] = useState<UserNotificationItemDto[]>([])
   const [selectedNotification, setSelectedNotification] = useState<UserNotificationItemDto | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -28,6 +32,7 @@ export function useNotificationsModalViewModel({
   const [isUpdating, setIsUpdating] = useState(false)
   const [hasNextPage, setHasNextPage] = useState(true)
   const currentPageRef = useRef(0)
+  const isLoadingMoreRef = useRef(false)
 
   const publishUnreadCount = useCallback((nextNotifications: UserNotificationItemDto[]) => {
     onUnreadCountChange(nextNotifications.filter((notification) => !notification.readAt).length)
@@ -38,6 +43,8 @@ export function useNotificationsModalViewModel({
       setIsLoading(true)
       currentPageRef.current = 0
     } else {
+      if (isLoadingMoreRef.current) return
+      isLoadingMoreRef.current = true
       setIsLoadingMore(true)
     }
     setError(null)
@@ -52,9 +59,10 @@ export function useNotificationsModalViewModel({
         setNotifications((prev) => [...prev, ...result.items])
       }
 
-      setHasNextPage(result.hasNextPage)
-      if (result.hasNextPage) {
-        currentPageRef.current = page + 1
+      const canLoadNextPage = result.hasNextPage && result.items.length > 0
+      setHasNextPage(canLoadNextPage)
+      if (canLoadNextPage) {
+        currentPageRef.current = result.page + 1
       }
       publishUnreadCount(result.items)
     } catch (loadError) {
@@ -63,11 +71,12 @@ export function useNotificationsModalViewModel({
     } finally {
       setIsLoading(false)
       setIsLoadingMore(false)
+      if (!reset) isLoadingMoreRef.current = false
     }
   }, [publishUnreadCount])
 
   const loadMoreNotifications = useCallback(() => {
-    if (!isLoadingMore && hasNextPage && !isLoading) {
+    if (!isLoadingMoreRef.current && !isLoadingMore && hasNextPage && !isLoading) {
       void loadNotifications(false)
     }
   }, [isLoadingMore, hasNextPage, isLoading, loadNotifications])
@@ -80,6 +89,19 @@ export function useNotificationsModalViewModel({
     setSelectedNotification(null)
     onClose()
   }, [onClose])
+
+  const openNotificationProperties = useCallback((notification: UserNotificationItemDto) => {
+    const advertisementIds = getNotificationAdvertisementIds(notification)
+    if (advertisementIds.length === 0) return
+
+    handleClose()
+    if (advertisementIds.length === 1) {
+      router.push(`/${APP_ROUTES.detalhes}/${advertisementIds[0]}`)
+      return
+    }
+
+    router.push(`/${APP_ROUTES.imoveis}?advertisementIds=${advertisementIds.join(',')}`)
+  }, [handleClose, router])
 
   const handleSelectNotification = useCallback(async (notification: UserNotificationItemDto) => {
     setError(null)
@@ -171,6 +193,7 @@ export function useNotificationsModalViewModel({
     handleSelectNotification,
     handleMarkAllAsRead,
     handleRefreshUnreadCount,
+    openNotificationProperties,
     handleLoadMore: loadMoreNotifications,
     hasUnread: hasUnreadNotifications(notifications),
     isLoading,
