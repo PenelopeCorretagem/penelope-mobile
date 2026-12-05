@@ -91,6 +91,14 @@ export function usePropertyDetailsViewModel() {
     }
   }
 
+  const openNeighborhoodTrends = () => {
+    if (routeIdValue === null) return
+    router.push({
+      pathname: `/${APP_ROUTES.trendAnalysis}`,
+      params: { propertyId: String(routeIdValue) },
+    })
+  }
+
   const openVideo = () => {
     if (mediaState.videos.length > 0) setIsVideoModalVisible(true)
   }
@@ -124,6 +132,7 @@ export function usePropertyDetailsViewModel() {
     mapImageUrl: advertisement ? getStaticMapUrl(advertisement) : null,
     openGallery,
     openFloorPlan,
+    openNeighborhoodTrends,
     openVideo,
     closeVideo: () => setIsVideoModalVisible(false),
     openQualityExplanation,
