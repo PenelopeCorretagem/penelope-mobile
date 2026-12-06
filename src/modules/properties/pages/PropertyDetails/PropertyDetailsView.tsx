@@ -34,6 +34,7 @@ export default function PropertyDetailsView() {
     mapImageUrl,
     openGallery,
     openFloorPlan,
+    openNeighborhoodTrends,
     openVideo,
     closeVideo,
     openQualityExplanation,
@@ -145,6 +146,14 @@ export default function PropertyDetailsView() {
 
 
       <Section style={styles.actionButtonsSection}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={openNeighborhoodTrends}
+          style={[styles.actionButtonFull, styles.actionButtonFilled]}
+        >
+          <Ionicons name="stats-chart-outline" size={18} color={colors.primary} />
+          <Text style={styles.actionButtonTextFilled}>{t('properties.details.viewNeighborhoodTrends')}</Text>
+        </Pressable>
         {images.length > 0 ? (
           <Pressable
             onPress={openGallery}
