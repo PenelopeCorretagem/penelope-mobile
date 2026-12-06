@@ -17,6 +17,7 @@ export type PropertySearchInterpretation = {
   minBedrooms: number | null
   maxPrice: number | null
   sortOrder: SortOrder
+  fallback?: boolean
 }
 
 export function interpretPropertySearch(request: PropertySearchInterpretationRequest) {

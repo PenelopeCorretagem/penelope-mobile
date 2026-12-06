@@ -251,7 +251,7 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
 
   const hasActiveFilterState = hasActiveFilters(filters)
 
-  const applySearch = useCallback((nextFilters: PropertiesFilters, historySearchTerm = nextFilters.searchTerm) => {
+  const applySearch = useCallback((nextFilters: PropertiesFilters, historySearchTerm = nextFilters.searchTerm, allAdvertisements = false) => {
     const normalizedFilters = {
       ...defaultFilters,
       ...nextFilters,
@@ -266,7 +266,7 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
       void persistSearchHistory({ ...normalizedFilters, searchTerm: historySearchTerm })
     }
 
-    if (isSearchWithinProperties) {
+    if (isSearchWithinProperties && !(allAdvertisements && isFavoritesRoute)) {
       router.setParams(params)
     } else {
       router.push({ pathname: APP_ROUTES.imoveis, params })
@@ -274,7 +274,7 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
 
     inputRef.current?.blur()
     onClose()
-  }, [isSearchWithinProperties, onClose, persistSearchHistory, router])
+  }, [isFavoritesRoute, isSearchWithinProperties, onClose, persistSearchHistory, router])
 
   const handleSubmitSearch = useCallback(async () => {
     if (isInterpretingSearch) return
@@ -308,6 +308,11 @@ export function useSearchModalViewModel({ visible, onClose }: SearchModalViewMod
         regions: countryOptions.regions.slice(0, 100),
         propertyTypes: ['TODOS', ...Object.values(PROPERTY_TYPES).map(({ domainKey }) => domainKey)] as PropertyTypeFilter[],
       })
+
+      if (interpretation.fallback) {
+        applySearch({ ...defaultFilters }, historySearchTerm, true)
+        return
+      }
 
       const hasStructuredFilter = Boolean(
         interpretation.city
