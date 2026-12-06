@@ -230,3 +230,22 @@ export const filterFavoriteGroups = (groups: PropertyGroups, favoriteIds: number
     underConstruction: groups.underConstruction.filter((advertisement) => favoriteIdSet.has(advertisement.id)),
   }
 }
+
+export const filterAdvertisementGroups = (groups: PropertyGroups, advertisementIds: number[]): PropertyGroups => {
+  const advertisementIdSet = new Set(advertisementIds)
+
+  return {
+    launch: groups.launch.filter((advertisement) => advertisementIdSet.has(advertisement.id)),
+    available: groups.available.filter((advertisement) => advertisementIdSet.has(advertisement.id)),
+    underConstruction: groups.underConstruction.filter((advertisement) => advertisementIdSet.has(advertisement.id)),
+  }
+}
+
+export const parseAdvertisementIds = (value: string | string[] | undefined): number[] => {
+  const values = Array.isArray(value) ? value : value ? [value] : []
+
+  return [...new Set(values
+    .flatMap((ids) => ids.split(','))
+    .map((id) => Number(id.trim()))
+    .filter((id) => Number.isSafeInteger(id) && id > 0))]
+}

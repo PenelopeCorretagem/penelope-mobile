@@ -1,0 +1,65 @@
+{
+  "planHash": "e64f8942517258b3e9fc87a4f0b169533a73cff54a8af69ac8504d17863a3b5d",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-05T03:49:54.8090654Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "typescript-typecheck",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 2,
+        "outputSample": "\r\n\u003E penelope-mobile@1.0.0 typecheck\r\n\u003E tsc --noEmit\r\n\r\nsrc/modules/auth/components/AuthScreen/AuthScreenView.tsx(65,45): error TS2339: Property \u0027scrollToEnd\u0027 does not exist on type \u0027((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ Context: Context\u003C...\u003E; }\u003E\u0027.\r\nsrc/modules/auth/components/AuthScreen/AuthScreenView.tsx(70,19): error TS2322: Type \u0027RefObject\u003C(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C...\u003E) | null\u003E\u0027 is not assignable to type \u0027Ref\u003CScrollViewInstance\u003E | undefined\u0027.\r\n  Type \u0027RefObject\u003C(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C...\u003E) | null\u003E\u0027 is not assignable to type \u0027RefObject\u003CScrollViewInstance | null\u003E\u0027.\r\n    Type \u0027(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ ...; }\u003E) | null\u0027 is not assignable to type \u0027ScrollViewInstance | null\u0027.\r\n      Type \u0027((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ Context: Context\u003C...\u003E; }\u003E\u0027 is not assignable to type \u0027ScrollViewInstance | null\u0027.\r\nsrc/modules/properties/pages/PropertyDetails/PropertyDetailsView.tsx(69,49): error TS2322: Type \u0027{ children: Element[]; style: { flexDirection: \u0022row\u0022; gap: number; marginTop: number; width: string; paddingHorizontal: number; }; gap: number; }\u0027 is not assignable to type \u0027IntrinsicAttributes \u0026 Omit\u003CViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CReactNativeElement\u003E | undefined; }\u0027.\r\n  Property \u0027gap\u0027 does not exist on type \u0027IntrinsicAttributes \u0026 Omit\u003CViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CReactNativeElement\u003E | undefined; }\u0027.\r\nsrc/modules/properties/pages/PropertyDetails/PropertyDetailsView.tsx(70,19): error TS2322: Type \u0027{ children: string; variant: string; onPress: () =\u003E Promise\u003Cvoid\u003E; }\u0027 is not assignable to type \u0027IntrinsicAttributes \u0026 PressableProps \u0026 { children?: ReactNode; } \u0026 { label?: string | undefined; }\u0027.\r\n  Property \u0027variant\u0027 does not exist on type \u0027IntrinsicAttributes \u0026 PressableProps \u0026 { children?: ReactNode; } \u0026 { label?: string | undefined; }\u0027.\r\nsrc/modules/settings/pages/Settings/SettingsView.tsx(27,18): error TS2345: Argument of type \u0027RefObject\u003C(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C...\u003E) | null\u003E\u0027 is not assignable to parameter of type \u0027RefObject\u003CScrollableWrapper\u003E\u0027.\r\n  Type \u0027(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ ...; }\u003E) | null\u0027 is not assignable to type \u0027ScrollableWrapper\u0027.\r\n    Type \u0027((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ Context: Context\u003C...\u003E; }\u003E\u0027 is not assignable to type \u0027ScrollableWrapper\u0027.\r\nsrc/modules/settings/pages/Settings/SettingsView.tsx(59,17): error TS2322: Type \u0027RefObject\u003C(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C...\u003E) | null\u003E\u0027 is not assignable to type \u0027Ref\u003CScrollViewInstance\u003E | undefined\u0027.\r\n  Type \u0027RefObject\u003C(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C...\u003E) | null\u003E\u0027 is not assignable to type \u0027RefObject\u003CScrollViewInstance | null\u003E\u0027.\r\n    Type \u0027(((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ ...; }\u003E) | null\u0027 is not assignable to type \u0027ScrollViewInstance | null\u0027.\r\n      Type \u0027((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ Context: Context\u003C...\u003E; }\u003E\u0027 is not assignable to type \u0027ScrollViewInstance | null\u0027.\r\nsrc/modules/settings/submodules/acount/pages/Account/AccountView.tsx(37,45): error TS2339: Property \u0027scrollToEnd\u0027 does not exist on type \u0027((props: Omit\u003CScrollViewProps, \u0022ref\u0022\u003E \u0026 { ref?: Ref\u003CScrollViewInstance\u003E | undefined; }) =\u003E ReactNode) \u0026 Readonly\u003C{ Context: Context\u003C...\u003E; }\u003E\u0027.\r\nsrc/modules/settings/su\n\u2026[truncated]",
+        "durationMs": 12463
+      },
+      {
+        "name": "expo-web-home-responds",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\n\u003Chtml lang=\u0022en\u0022\u003E\n  \u003Chead\u003E\n    \u003Cmeta charset=\u0022utf-8\u0022 /\u003E\n    \u003Cmeta httpEquiv=\u0022X-UA-Compatible\u0022 content=\u0022IE=edge\u0022 /\u003E\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1, shrink-to-fit=no\u0022 /\u003E\n    \u003Ctitle\u003Epenelope-mobile\u003C/title\u003E\n    \u003C!-- The \u0060react-native-web\u0060 recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element --\u003E\n    \u003Cstyle id=\u0022expo-reset\u0022\u003E\n      /* These styles make the body full-height */\n      html,\n      body {\n        height: 100%;\n      }\n      /* These styles disable body scrolling if you are using \u003CScrollView\u003E */\n      body {\n        overflow: hidden;\n      }\n      /* These styles make the root element full-height */\n      #root {\n        display: flex;\n        height: 100%;\n        flex: 1;\n      }\n    \u003C/style\u003E\n  \u003C/head\u003E\n\n  \u003Cbody\u003E\n    \u003C!-- Use static rendering with Expo Router to support running without JavaScript. --\u003E\n    \u003Cnoscript\u003E You need to enable JavaScript to run this app. \u003C/noscript\u003E\n    \u003C!-- The root element for your Expo app. --\u003E\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\n  \u003Cscript src=\u0022/node_modules/expo-router/entry.bundle?platform=web\u0026dev=true\u0026hot=false\u0026lazy=true\u0026transform.engine=hermes\u0026transform.routerRoot=src%2Fapp\u0026unstable_transformProfile=hermes-stable\u0022 defer\u003E\u003C/script\u003E\u003C/body\u003E\n\u003C/html\u003E\n",
+        "durationMs": 67
+      }
+    ],
+    "executions": [
+      {
+        "source": "typescript-typecheck",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "typecheck"
+        ],
+        "cwd": "C:\\p\\app",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "expo-web-home-responds",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "web"
+        ],
+        "cwd": "C:\\p\\app",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

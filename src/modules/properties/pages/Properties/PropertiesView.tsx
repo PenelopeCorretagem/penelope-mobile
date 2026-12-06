@@ -61,7 +61,7 @@ export default function PropertiesView({ favoritesOnly = false }: { favoritesOnl
         onEndReachedThreshold={0.7}
         renderItem={({ item }) => <AdvertisementCard advertisement={item} />}
         style={sharedStyles.screen}
-        ListFooterComponent={hasMoreAdvertisements ? <ActivityIndicator color={colors.primary} style={styles.footer} /> : null}
+        ListFooterComponent={hasMoreAdvertisements ? <ActivityIndicator color={colors.primary} style={styles.footer} /> : undefined}
       />
     )
   )

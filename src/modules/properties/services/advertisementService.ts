@@ -4,17 +4,15 @@ import { toAdvertisement } from '@shared/utils/advertisementNormalizer'
 import { API_ROUTES } from '@constant/apiRoutes'
 
 export type AdvertisementQuery = {
-  type: string
+  type?: string
   active: boolean
 }
 
 export async function getAllAdvertisements(
   query: AdvertisementQuery,
 ): Promise<unknown[]> {
-  const searchParams = new URLSearchParams({
-    active: String(query.active),
-    type: query.type,
-  })
+  const searchParams = new URLSearchParams({ active: String(query.active) })
+  if (query.type) searchParams.set('type', query.type)
   return apiRequest<unknown[]>(`${API_ROUTES.advertisements.collection}?${searchParams.toString()}`)
 }
 

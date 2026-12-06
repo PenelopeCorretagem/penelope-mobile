@@ -9,7 +9,7 @@ import Heading from '@shared/components/ui/Heading'
 import Text from '@shared/components/ui/Text'
 import Section from '@shared/components/layout/Section'
 import { colors, spacing, styles as sharedStyles } from '@shared/styles/style'
-import { badgeIcons, formatBadgeScore, getLocationLabel, getYouTubeVideoId, isBadgeAvailable } from './PropertyDetailsModel'
+import { badgeIcons, formatBadgeScore, getLocationLabel, getYouTubeVideoId, hasLowBadgeScore, isBadgeAvailable } from './PropertyDetailsModel'
 import { usePropertyDetailsViewModel } from './usePropertyDetailsViewModel'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useTranslation } from 'react-i18next'
@@ -313,7 +313,11 @@ export default function PropertyDetailsView() {
               <Ionicons name="close" size={24} color={colors.mutedText} />
             </Pressable>
           </View>
-          <Text style={styles.qualityModalBody}>{selectedQuality?.explanation}</Text>
+          <Text style={styles.qualityModalBody}>
+            {selectedQuality && hasLowBadgeScore(selectedQuality)
+              ? t('properties.details.qualityInsufficientInformation')
+              : selectedQuality?.explanation}
+          </Text>
         </View>
       </Pressable>
     </Modal>

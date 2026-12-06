@@ -79,7 +79,6 @@ export default function NotificationsView() {
             icon="home-outline"
             value={preferences?.newPropertiesEnabled ?? true}
             onValueChange={(value) => updatePreference('newPropertiesEnabled', value)}
-            disabled={!systemPermissionGranted || !pushEnabled}
           />
 
           <NotificationToggle
@@ -88,7 +87,6 @@ export default function NotificationsView() {
             icon="sparkles-outline"
             value={preferences?.suggestionsEnabled ?? true}
             onValueChange={(value) => updatePreference('suggestionsEnabled', value)}
-            disabled={!systemPermissionGranted || !pushEnabled}
             isLast
           />
         </View>

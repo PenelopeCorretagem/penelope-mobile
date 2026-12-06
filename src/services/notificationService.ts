@@ -1,5 +1,7 @@
 import type { UserNotificationItemDto } from '@shared/dtos/notification'
+import type { BackendNotificationResponse } from '@shared/dtos/pushNotification'
 import { authenticatedApiRequest } from '@shared/infrastructure/apiClient'
+import { mapBackendNotificationsToUi } from '@shared/mappers/notificationMapper'
 import { API_ROUTES } from '@constant/apiRoutes'
 
 const DEFAULT_PAGE_SIZE = 20
@@ -15,42 +17,33 @@ export interface NotificationsPage {
 
 export async function getUserNotifications(page = 0, size = DEFAULT_PAGE_SIZE): Promise<NotificationsPage> {
   const response = await authenticatedApiRequest<{
-    content: Array<{
-      id: number
-      type: string
-      title: string
-      body: string
-      advertisementId: number | null
-      deepLink: string | null
-      pushStatus: string
-      createdAt: string
-      readAt: string | null
-    }>
-    page: number
-    size: number
+    content: BackendNotificationResponse[]
+    page?: number
+    size?: number
     totalElements: number
-    totalPages: number
-    first: boolean
-    last: boolean
+    totalPages?: number
+    first?: boolean
+    last?: boolean
+    pageNumber?: number
+    pageSize?: number
   }>(`${API_ROUTES.users.notifications}?page=${page}&size=${size}`)
 
-  const items: UserNotificationItemDto[] = response.content.map((n) => ({
-    id: n.id,
-    title: n.title,
-    message: n.body,
-    createdAt: n.createdAt,
-    userNotificationId: n.id,
-    readAt: n.readAt,
-    advertisementId: n.advertisementId,
-  }))
+  const items: UserNotificationItemDto[] = mapBackendNotificationsToUi(response.content)
+  const currentPage = response.page ?? response.pageNumber ?? page
+  const currentSize = response.size ?? response.pageSize ?? size
+  const totalPages = response.totalPages ?? Math.ceil(response.totalElements / currentSize)
 
   return {
     items,
-    page: response.page,
-    size: response.size,
+    page: currentPage,
+    size: currentSize,
     totalElements: response.totalElements,
-    totalPages: response.totalPages,
-    hasNextPage: !response.last,
+    totalPages,
+    hasNextPage: (
+      items.length > 0
+      && response.last !== true
+      && currentPage + 1 < totalPages
+    ),
   }
 }
 

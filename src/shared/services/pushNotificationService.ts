@@ -4,10 +4,12 @@ import Constants from 'expo-constants'
 import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { API_ROUTES } from '@constant/apiRoutes'
+import { APP_ROUTES } from '@constant/routes'
 import { authenticatedApiRequest } from '@shared/infrastructure/apiClient'
+import { mapBackendNotificationsToUi, parsePushData } from '@shared/mappers/notificationMapper'
 import type {
+  BackendNotificationResponse,
   PushNotificationData,
-  NotificationType,
   BackendNotificationPreferencesResponse,
   BackendNotificationPreferencesRequest,
   BackendDeviceTokenRequest,
@@ -127,17 +129,7 @@ export async function fetchNotificationsPage(page: number, size: number): Promis
   totalPages: number
 }> {
   const response = await authenticatedApiRequest<{
-    content: Array<{
-      id: number
-      type: NotificationType
-      title: string
-      body: string
-      advertisementId: number | null
-      deepLink: string | null
-      pushStatus: string
-      createdAt: string
-      readAt: string | null
-    }>
+    content: BackendNotificationResponse[]
     page: number
     size: number
     totalElements: number
@@ -145,15 +137,7 @@ export async function fetchNotificationsPage(page: number, size: number): Promis
   }>(`${API_ROUTES.users.notifications}?page=${page}&size=${size}`)
 
   return {
-    items: response.content.map((n) => ({
-      id: n.id,
-      title: n.title,
-      message: n.body,
-      createdAt: n.createdAt,
-      userNotificationId: n.id,
-      readAt: n.readAt,
-      advertisementId: n.advertisementId,
-    })),
+    items: mapBackendNotificationsToUi(response.content),
     page: response.page,
     size: response.size,
     totalElements: response.totalElements,
@@ -283,24 +267,7 @@ export async function getLastNotificationResponse(): Promise<Notifications.Notif
 }
 
 export function parsePushNotificationData(data: unknown): PushNotificationData | null {
-  if (!data || typeof data !== 'object') return null
-  const d = data as Record<string, unknown>
-
-  const notificationId = typeof d.notificationId === 'number' ? d.notificationId : Number(d.notificationId)
-  const type = typeof d.type === 'string' ? d.type : null
-  const advertisementId = d.advertisementId === null ? null : (typeof d.advertisementId === 'number' ? d.advertisementId : Number(d.advertisementId))
-  const url = typeof d.url === 'string' ? d.url : null
-
-  if (!Number.isFinite(notificationId) || !type || !['WELCOME', 'NEW_PROPERTY', 'SUGGESTION'].includes(type)) {
-    return null
-  }
-
-  return {
-    notificationId,
-    type: type as NotificationType,
-    advertisementId: Number.isFinite(advertisementId ?? 0) ? advertisementId : null,
-    url,
-  }
+  return parsePushData(data)
 }
 
 export async function handleNotificationResponse(response: Notifications.NotificationResponse, router: any): Promise<void> {
@@ -322,8 +289,16 @@ export async function handleNotificationResponse(response: Notifications.Notific
   }
 
   // Navegar baseado no tipo
-  if (pushData.advertisementId && pushData.type !== 'WELCOME') {
-    const targetRoute = `/imoveis/detalhes-imovel/${pushData.advertisementId}`
+  if (pushData.advertisementIds.length > 1 && pushData.type === 'NEW_PROPERTY') {
+    const targetRoute = `/${APP_ROUTES.imoveis}?advertisementIds=${pushData.advertisementIds.join(',')}`
+
+    try {
+      router.push(targetRoute)
+    } catch {
+      await savePendingDeepLink(targetRoute)
+    }
+  } else if (pushData.advertisementId && pushData.type !== 'WELCOME') {
+    const targetRoute = `/${APP_ROUTES.detalhes}/${pushData.advertisementId}`
 
     // Verificar se estamos autenticados (o router vai lidar com o guard)
     try {

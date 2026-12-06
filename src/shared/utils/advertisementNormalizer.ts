@@ -76,7 +76,7 @@ const getPropertyType = (rawType: RawPropertyType | undefined) => {
 
   return {
     key: config?.domainKey ?? key,
-    friendlyName: typeof rawType === 'object' ? rawType?.friendlyName : config?.cardLabel,
+    friendlyName: typeof rawType === 'object' ? rawType?.friendlyName : config?.cardLabel ?? key,
   }
 }
 

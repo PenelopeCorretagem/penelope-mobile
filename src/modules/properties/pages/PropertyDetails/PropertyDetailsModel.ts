@@ -16,6 +16,9 @@ export const badgeIcons: Record<BadgeType, BadgeIcon> = {
 export const isBadgeAvailable = (badge: PropertyBadge): badge is PropertyBadge & { score: number } =>
   badge.status === 'CALCULATED' && badge.score !== null && badge.score >= 6
 
+export const hasLowBadgeScore = (badge: PropertyBadge) =>
+  badge.reason === 'BELOW_MINIMUM_SCORE' || (badge.score !== null && badge.score < 6)
+
 export const formatBadgeScore = (badge: PropertyBadge) =>
   isBadgeAvailable(badge) ? `${Math.min(10, Math.ceil(badge.score))}/10` : null
 

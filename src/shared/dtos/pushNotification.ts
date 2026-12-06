@@ -1,4 +1,5 @@
-export type NotificationType = 'WELCOME' | 'NEW_PROPERTY' | 'SUGGESTION'
+import type { NotificationType } from '@shared/dtos/notification'
+export type { NotificationType } from '@shared/dtos/notification'
 
 export type PushStatus = 'PENDING' | 'SENT' | 'FAILED' | 'SKIPPED'
 
@@ -6,6 +7,8 @@ export type PushNotificationData = {
   notificationId: number
   type: NotificationType
   advertisementId: number | null
+  advertisementIds: number[]
+  advertisementCount: number
   url: string | null
 }
 
@@ -15,6 +18,8 @@ export type BackendNotificationResponse = {
   title: string
   body: string
   advertisementId: number | null
+  advertisementIds?: number[] | null
+  advertisementCount?: number
   deepLink: string | null
   pushStatus: PushStatus
   createdAt: string
