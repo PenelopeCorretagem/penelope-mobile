@@ -2,7 +2,7 @@ import type { Advertisement } from '@properties/types/advertisement'
 import type { BadgeType, PropertyBadge } from '@properties/types/badge'
 import { getAdvertisementImageUrls } from '../Properties/PropertiesModel'
 
-export type BadgeIcon = 'school' | 'medkit' | 'medical' | 'leaf' | 'bus' | 'shield'
+export type BadgeIcon = 'school' | 'medkit' | 'medical' | 'leaf' | 'bus' | 'train' | 'shield'
 
 export const badgeIcons: Record<BadgeType, BadgeIcon> = {
   EDUCATION: 'school',
@@ -10,6 +10,8 @@ export const badgeIcons: Record<BadgeType, BadgeIcon> = {
   HEALTH_GENERAL_HOSPITAL: 'medical',
   GREEN_PARK_NEARBY: 'leaf',
   TRANSPORT_ACCESS: 'bus',
+  TRANSPORT_BUS_NEARBY: 'bus',
+  TRANSPORT_RAIL_NEARBY: 'train',
   SAFETY_OCCURRENCES: 'shield',
 }
 
